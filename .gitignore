@@ -36,3 +36,25 @@ Thumbs.db
 *.msi
 # Local database backups
 backups/
+*.dump
+
+# Local operational exports, reconciliation data, and environment snapshots
+backend-env-args.json
+backend-container-config.json
+backend/reconciliation_dry_run.tsv
+backend/reconciliation_payloads/
+backend/prepare_reconciliation.ps1
+backend/anonymise_restore.sql
+
+# Local logs and generated copies
+ops/backup-restore-verification-runbook-docker.ps1
+docker-stderr.txt
+AdminDashboard-source.txt
+frontend-backup-before-removing-user-management/
+frontend/Dockerfile.cicd-backup
+frontend/src/pages/AdminDashboard.tsx.encoding-backup-*
+
+# Editor / manual backup artifacts (keep the original source files)
+*.bak
+*.encoding-backup-*
+*.before-*
