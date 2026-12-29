@@ -1,10 +1,25 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { ChevronDown } from 'lucide-react'
 
 import { apiRequest } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import { isAdminRole, isSuperAdminRole } from '../auth/roles'
+
+function SessionAccountActions() {
+  const { user, logout } = useAuth()
+  const name = user?.name ?? 'Account'
+  return (
+    <>
+      <Link to="/profile" aria-label="Profile" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] transition hover:bg-white/[0.07] sm:h-9 sm:w-auto sm:gap-2 sm:px-3">
+        {user?.avatar_data ? <img src={user.avatar_data} alt="" className="h-6 w-6 rounded-lg object-cover" /> : <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/[0.08] text-xs text-white/60">{name.charAt(0).toUpperCase()}</span>}
+        <span className="hidden max-w-[100px] truncate text-xs text-white/55 sm:block">{name}</span>
+      </Link>
+      <button type="button" onClick={logout} className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs leading-none text-white/55 transition hover:border-red-400/20 hover:bg-red-400/[0.06] hover:text-red-300 sm:h-9 sm:min-h-0">Logout</button>
+    </>
+  )
+}
 
 type SessionParticipant = {
   id: number
@@ -67,6 +82,7 @@ function canModifySession(
 
 export default function Sessions() {
   const { user } = useAuth()
+  const [historyOpen, setHistoryOpen] = useState(false)
 
   const [sessions, setSessions] = useState<DrinkSession[]>([])
   const [users, setUsers] = useState<UserDirectoryEntry[]>([])
@@ -232,7 +248,7 @@ export default function Sessions() {
 
   return (
     <main
-      className="min-h-[100dvh] bg-[#070910] text-white"
+      className="dashboard-surface dashboard-page min-h-[100dvh] bg-[#070910] text-white"
       style={{
         paddingBottom: 'env(safe-area-inset-bottom)',
       }}
@@ -247,22 +263,18 @@ export default function Sessions() {
               'max(0.75rem, env(safe-area-inset-top))',
           }}
         >
-          <div>
-            <p className="text-[9px] uppercase tracking-[0.15em] text-white/25 sm:text-[10px]">
-              Workspace
-            </p>
-
-            <h1 className="mt-0.5 text-sm font-medium text-white/80">
-              Sessions
-            </h1>
-          </div>
-
-          <Link
-            to="/dashboard"
-            className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[10px] font-medium text-white/55 transition hover:bg-white/[0.07] hover:text-white sm:px-4 sm:py-2.5 sm:text-xs"
-          >
-            Back to dashboard
+          <Link to="/dashboard" aria-label="KoTrack Sessions — back to dashboard" className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] sm:h-9 sm:w-9"><span className="text-sm font-bold">K</span></div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold sm:text-sm">KoTrack</p>
+              <p className="text-[8px] uppercase tracking-[0.14em] text-white/25 sm:text-[10px]">Sessions</p>
+            </div>
           </Link>
+
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <SessionAccountActions />
+            <Link to="/dashboard" className="hidden h-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-white/55 hover:bg-white/[0.07] sm:inline-flex">Dashboard</Link>
+          </div>
         </header>
 
         {/* CONTENT */}
@@ -270,7 +282,7 @@ export default function Sessions() {
         <section className="mx-auto max-w-6xl px-4 py-5 sm:px-8 sm:py-8 lg:px-10">
           {/* TITLE */}
 
-          <div>
+          <div className="dashboard-intro">
             <p className="text-[10px] text-white/30 sm:text-xs">
               Your consumption history
             </p>
@@ -303,7 +315,7 @@ export default function Sessions() {
               DESKTOP: 4 x 1
              ========================================================= */}
 
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-6 sm:gap-3 lg:grid-cols-4">
+          <div className="dashboard-stats mt-4 grid grid-cols-2 gap-2.5 sm:mt-6 sm:gap-3 lg:grid-cols-4">
             <StatCard
               label="Total sessions"
               value={String(sessions.length)}
@@ -338,7 +350,7 @@ export default function Sessions() {
           {/* LOADING */}
 
           {loading && (
-            <section className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.025] p-6 text-center sm:mt-5 sm:rounded-2xl">
+            <section className="dashboard-panel mt-4 rounded-xl border border-white/[0.07] bg-white/[0.025] p-6 text-center sm:mt-5 sm:rounded-2xl">
               <p className="text-xs text-white/35">
                 Loading sessions...
               </p>
@@ -364,7 +376,7 @@ export default function Sessions() {
           {!loading &&
             !error &&
             sessions.length === 0 && (
-              <section className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.025] p-6 text-center sm:mt-5 sm:rounded-2xl sm:p-8">
+              <section className="dashboard-panel mt-4 rounded-xl border border-white/[0.07] bg-white/[0.025] p-6 text-center sm:mt-5 sm:rounded-2xl sm:p-8">
                 <p className="text-sm font-medium text-white/60">
                   {isAdmin && !isSuperAdmin ? 'No sessions assigned to you yet' : 'No sessions yet'}
                 </p>
@@ -393,60 +405,53 @@ export default function Sessions() {
           {!loading &&
             !error &&
             sessions.length > 0 && (
-              <section className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 sm:mt-5 sm:rounded-2xl sm:p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <p className="text-[8px] uppercase tracking-[0.14em] text-white/25 sm:text-[10px]">
-                      History
-                    </p>
-
-                    <h3 className="mt-1 text-sm font-semibold sm:text-base">
-                      Your sessions
-                    </h3>
-                  </div>
-
-                  <span className="text-[9px] text-white/25 sm:text-[10px]">
-                    {sessions.length}{' '}
-                    {sessions.length === 1
-                      ? 'record'
-                      : 'records'}
+              <section className="dashboard-panel mt-4 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 sm:mt-5 sm:rounded-2xl sm:p-4">
+                <button type="button" aria-expanded={historyOpen} aria-controls="session-history-table" onClick={() => setHistoryOpen(open => !open)} className="flex w-full items-center justify-between gap-3 rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400">
+                  <span>
+                    <span className="block text-[10px] uppercase tracking-[0.14em] text-white/40">History</span>
+                    <span className="mt-1 block text-sm font-semibold sm:text-base">Your sessions</span>
                   </span>
-                </div>
-
-                <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-4 sm:gap-3 lg:grid-cols-3">
-                  {sessions.map((session) => {
-                    const participant =
-                      session.participants.find(
-                        (item) =>
-                          item.user_id ===
-                          currentUserId,
-                      )
-
-                    const amountOwed = participant
-                      ? Number(
-                          participant.amount_owed,
+                  <span className="flex items-center gap-2 text-xs text-white/60">
+                    {sessions.length} {sessions.length === 1 ? 'record' : 'records'}
+                    <span>{historyOpen ? 'Hide' : 'Show'}</span>
+                    <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${historyOpen ? 'rotate-180' : ''}`} />
+                  </span>
+                </button>
+                <div id="session-history-table" hidden={!historyOpen} className="mt-4 overflow-x-auto rounded-lg border border-white/10">
+                  <table className="w-full min-w-[320px] border-collapse text-left text-xs">
+                    <thead className="bg-white/[0.04] text-white/60">
+                      <tr>
+                        <th scope="col" className="px-3 py-3 font-medium">Date</th>
+                        <th scope="col" className="hidden px-3 py-3 font-medium sm:table-cell">Packets</th>
+                        <th scope="col" className="hidden px-3 py-3 font-medium sm:table-cell">Handler</th>
+                        <th scope="col" className="hidden px-3 py-3 font-medium sm:table-cell">Total</th>
+                        <th scope="col" className="px-3 py-3 text-right font-medium">Your share</th>
+                        <th scope="col" className="px-3 py-3"><span className="sr-only">Details</span></th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/10">
+                      {sessions.map(session => {
+                        const share = Number(session.participants.find(item => item.user_id === currentUserId)?.amount_owed ?? 0)
+                        return (
+                          <tr key={session.id} className="text-white/75 transition-colors hover:bg-violet-400/[0.08]">
+                            <td className="whitespace-nowrap px-3 py-3">{formatDate(session.session_date)}</td>
+                            <td className="hidden px-3 py-3 sm:table-cell">{formatNumber(Number(session.packets_used))}</td>
+                            <td className="hidden px-3 py-3 sm:table-cell">{session.handler_name || 'Unassigned'}</td>
+                            <td className="hidden whitespace-nowrap px-3 py-3 sm:table-cell">RM {Number(session.total_cost).toFixed(2)}</td>
+                            <td className="whitespace-nowrap px-3 py-3 text-right font-medium text-white">RM {share.toFixed(2)}</td>
+                            <td className="px-3 py-2 text-right"><button type="button" onClick={() => setSelectedSession(session)} className="min-h-11 rounded-lg px-2 text-violet-300 hover:bg-violet-400/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400 sm:min-h-0 sm:py-2">View<span className="sr-only"> session on {formatDate(session.session_date)}</span></button></td>
+                          </tr>
                         )
-                      : 0
-
-                    return (
-                      <SessionCard
-                        key={session.id}
-                        session={session}
-                        amountOwed={amountOwed}
-                        usersById={usersById}
-                        onOpen={() =>
-                          setSelectedSession(session)
-                        }
-                      />
-                    )
-                  })}
+                      })}
+                    </tbody>
+                  </table>
                 </div>
               </section>
             )}
 
           {/* CALCULATION */}
 
-          <section className="mt-4 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 sm:mt-5 sm:rounded-2xl sm:p-4">
+          <section className="dashboard-panel mt-4 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 sm:mt-5 sm:rounded-2xl sm:p-4">
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.07] bg-white/[0.03]">
                 <CalculatorIcon />
@@ -487,7 +492,7 @@ function StatCard({
   badge?: string
 }) {
   return (
-    <div className="min-w-0 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 sm:rounded-2xl sm:p-4">
+    <div className="dashboard-stat min-w-0 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 sm:rounded-2xl sm:p-4">
       <div className="flex min-w-0 items-center justify-between gap-1">
         <p className="truncate text-[8px] uppercase tracking-[0.1em] text-white/25 sm:text-[10px]">
           {label}
@@ -521,7 +526,7 @@ function StatCard({
    SESSION CARD
    ================================================================ */
 
-function SessionCard({
+export function SessionCard({
   session,
   amountOwed,
   usersById,
@@ -539,7 +544,7 @@ function SessionCard({
   const sessionTotal = Number(session.total_cost)
 
   return (
-    <article className="min-w-0 overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.02] p-2.5 transition hover:border-white/[0.1] hover:bg-white/[0.035] sm:rounded-2xl sm:p-3.5">
+    <article className="dashboard-panel min-w-0 overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.02] p-2.5 transition hover:border-white/[0.1] hover:bg-white/[0.035] sm:rounded-2xl sm:p-3.5">
       {/* MAIN SESSION AREA */}
 
       <button
@@ -682,7 +687,7 @@ function SessionDetails({
 
   return (
     <main
-      className="min-h-[100dvh] bg-[#070910] text-white"
+      className="dashboard-surface dashboard-page min-h-[100dvh] bg-[#070910] text-white"
       style={{
         paddingBottom: 'env(safe-area-inset-bottom)',
       }}
@@ -694,23 +699,18 @@ function SessionDetails({
             'max(0.75rem, env(safe-area-inset-top))',
         }}
       >
-        <div>
-          <p className="text-[9px] uppercase tracking-[0.15em] text-white/25 sm:text-[10px]">
-            Workspace
-          </p>
+        <Link to="/dashboard" aria-label="KoTrack — back to dashboard" className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] sm:h-9 sm:w-9"><span className="text-sm font-bold">K</span></div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold sm:text-sm">KoTrack</p>
+            <p className="text-[8px] uppercase tracking-[0.14em] text-white/25 sm:text-[10px]">Session details</p>
+          </div>
+        </Link>
 
-          <h1 className="mt-0.5 text-sm font-medium text-white/80">
-            Session details
-          </h1>
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <SessionAccountActions />
+          <button type="button" onClick={onBack} className="hidden h-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-white/55 hover:bg-white/[0.07] sm:inline-flex">Back to sessions</button>
         </div>
-
-        <button
-          type="button"
-          onClick={onBack}
-          className="min-h-10 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[10px] font-medium text-white/55 hover:bg-white/[0.07] hover:text-white sm:px-4 sm:text-xs"
-        >
-          Back to sessions
-        </button>
       </header>
 
       <section className="mx-auto max-w-5xl px-4 py-5 sm:px-8 sm:py-8 lg:px-10">
@@ -722,7 +722,7 @@ function SessionDetails({
           ← Sessions
         </button>
 
-        <div className="flex items-end justify-between gap-3">
+        <div className="dashboard-intro flex items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[10px] text-white/30 sm:text-xs">
               Drink session
@@ -791,7 +791,7 @@ function SessionDetails({
         {/* YOUR SHARE */}
 
         {currentParticipant && (
-          <section className="mt-4 rounded-xl border border-white/[0.08] bg-white/[0.035] p-4 sm:mt-5 sm:rounded-2xl sm:p-5">
+          <section className="dashboard-panel mt-4 rounded-xl border border-white/[0.08] bg-white/[0.035] p-4 sm:mt-5 sm:rounded-2xl sm:p-5">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[8px] uppercase tracking-[0.14em] text-white/25 sm:text-[10px]">
@@ -815,7 +815,7 @@ function SessionDetails({
 
         {/* PARTICIPANTS */}
 
-        <section className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 sm:mt-5 sm:rounded-2xl sm:p-4">
+        <section className="dashboard-panel mt-4 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 sm:mt-5 sm:rounded-2xl sm:p-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[8px] uppercase tracking-[0.14em] text-white/25 sm:text-[10px]">
@@ -894,7 +894,7 @@ function SessionDetails({
 
         {/* CALCULATION */}
 
-        <section className="mt-4 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 sm:mt-5 sm:rounded-2xl sm:p-4">
+        <section className="dashboard-panel mt-4 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 sm:mt-5 sm:rounded-2xl sm:p-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.07] bg-white/[0.03]">
               <CalculatorIcon />
@@ -944,7 +944,7 @@ function DetailStat({
   highlight?: boolean
 }) {
   return (
-    <div className="min-w-0 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 sm:rounded-2xl sm:p-4">
+    <div className="dashboard-stat min-w-0 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 sm:rounded-2xl sm:p-4">
       <p className="truncate text-[8px] uppercase tracking-[0.1em] text-white/25 sm:text-[10px]">
         {label}
       </p>
