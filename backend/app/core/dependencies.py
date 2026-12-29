@@ -40,6 +40,8 @@ def get_current_user(
             algorithms=[settings.JWT_ALGORITHM],
         )
 
+        if payload.get("purpose") == "refresh":
+            raise credentials_exception
         subject = payload.get("sub")
 
         if subject is None:

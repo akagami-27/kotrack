@@ -11,6 +11,11 @@ Both login methods return the same JWT access token.
 """
 
 import logging
+import secrets
+from hashlib import sha256
+from datetime import datetime, timedelta, timezone
+from sqlalchemy import delete, select
+from app.models.refresh_session import RefreshSession
 
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
@@ -123,6 +128,7 @@ def register(
 )
 def login(
     login_data: LoginRequest,
+    response: Response,
     db: Session = Depends(get_db),
 ):
     """
@@ -146,15 +152,70 @@ def login(
             },
         )
 
-    access_token = create_access_token(
-        user_id=user.id,
-        role=user.role.value,
-    )
+    access_token = create_access_token(user_id=user.id, role=user.role.value)
+    expiry = datetime.now(timezone.utc) + timedelta(days=30)
+    db.execute(delete(RefreshSession).where(RefreshSession.expires_at <= datetime.now(timezone.utc)))
+    _set_refresh(response, _new_refresh(db, user.id, expiry), expiry)
+    db.commit()
+    return TokenResponse(access_token=access_token, token_type="bearer")
 
-    return TokenResponse(
-        access_token=access_token,
-        token_type="bearer",
-    )
+
+_REFRESH_COOKIE = "kotrack_refresh"
+_REFRESH_PATH = "/api/auth"
+
+def _digest(raw: str) -> str:
+    return sha256(raw.encode()).hexdigest()
+
+def _new_refresh(db: Session, user_id: int, expiry: datetime) -> str:
+    raw = secrets.token_urlsafe(32)
+    db.add(RefreshSession(token_hash=_digest(raw), user_id=user_id, expires_at=expiry))
+    return raw
+
+def _set_refresh(response: Response, raw: str, expiry: datetime):
+    response.set_cookie(_REFRESH_COOKIE, raw, expires=expiry, httponly=True,
+                        secure=True, samesite="strict", path=_REFRESH_PATH)
+
+def _clear_refresh(response: Response):
+    response.delete_cookie(_REFRESH_COOKIE, path=_REFRESH_PATH, secure=True,
+                           httponly=True, samesite="strict")
+
+def _check_refresh_origin(request: Request):
+    origin = request.headers.get("origin")
+    allowed = {"http://localhost:5173", "http://127.0.0.1:5173", str(request.base_url).rstrip("/")}
+    if origin and origin not in allowed:
+        raise HTTPException(status_code=403, detail="Invalid origin")
+
+@router.post("/refresh", response_model=TokenResponse)
+def refresh_session(request: Request, response: Response, db: Session = Depends(get_db)):
+    _check_refresh_origin(request)
+    raw = request.cookies.get(_REFRESH_COOKIE)
+    row = db.execute(select(RefreshSession).where(RefreshSession.token_hash == _digest(raw or "")).with_for_update()).scalar_one_or_none()
+    now = datetime.now(timezone.utc)
+    expiry = row.expires_at if row else None
+    if expiry and expiry.tzinfo is None:
+        expiry = expiry.replace(tzinfo=timezone.utc)
+    user = db.get(User, row.user_id) if row and expiry > now else None
+    if not user or not user.is_active:
+        if row:
+            db.delete(row)
+            db.commit()
+        _clear_refresh(response)
+        raise HTTPException(status_code=401, detail="Refresh session expired")
+    db.delete(row)
+    _set_refresh(response, _new_refresh(db, user.id, expiry), expiry)
+    db.commit()
+    return TokenResponse(access_token=create_access_token(user_id=user.id, role=user.role.value), token_type="bearer")
+
+@router.post("/logout", status_code=204)
+def logout_session(request: Request, response: Response, db: Session = Depends(get_db)):
+    _check_refresh_origin(request)
+    raw = request.cookies.get(_REFRESH_COOKIE)
+    if raw:
+        db.execute(delete(RefreshSession).where(RefreshSession.token_hash == _digest(raw)))
+        db.commit()
+    _clear_refresh(response)
+    response.status_code = 204
+    return response
 
 
 # ============================================================================
