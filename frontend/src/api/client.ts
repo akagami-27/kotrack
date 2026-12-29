@@ -18,7 +18,7 @@ export async function refreshSession(previous: string | null): Promise<string> {
   const run = async () => {
     const current = localStorage.getItem(TOKEN_KEY)
     if (current !== previous && !expired(current)) return current!
-    const response = await fetch(`${API_URL}/api/auth/refresh`, { method: 'POST', credentials: 'include' })
+    const response = await fetch(`${API_URL}/api/auth/refresh`, { method: 'POST', credentials: 'include', signal: AbortSignal.timeout(15000) })
     if (response.status === 401) {
       if (localStorage.getItem(TOKEN_KEY) === current) localStorage.removeItem(TOKEN_KEY)
       throw new SessionExpiredError('Your session has expired. Please sign in again.')
@@ -73,13 +73,14 @@ export async function apiRequest<T>(
   }
 
   let response: Response
+  const signal = options.signal ?? AbortSignal.timeout(15000)
 
   try {
-    response = await fetch(`${API_URL}${path}`, { ...options, headers, credentials: 'include' })
+    response = await fetch(`${API_URL}${path}`, { ...options, headers, credentials: 'include', signal })
     if (response.status === 401 && !publicAuth) {
       token = await refreshSession(token)
       headers.set('Authorization', `Bearer ${token}`)
-      response = await fetch(`${API_URL}${path}`, { ...options, headers, credentials: 'include' })
+      response = await fetch(`${API_URL}${path}`, { ...options, headers, credentials: 'include', signal })
     }
   } catch (error) {
     if (error instanceof SessionExpiredError) throw error

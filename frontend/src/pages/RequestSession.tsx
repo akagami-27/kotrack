@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
+import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
 import { useAuth } from '../auth/useAuth'
 import { apiRequest } from '../api/client'
+import DashboardBackground from '../components/DashboardBackground'
 
 type Handler = { id: number; name: string }
 
@@ -160,9 +161,9 @@ export default function RequestSession() {
   if (submitted) {
     return (
       <main
-        className="min-h-[100dvh] bg-[#070910] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white"
+        className="dashboard-home dashboard-surface dashboard-page min-h-[100dvh] bg-[#070910] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white"
       >
-        <div className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden px-5">
+        <DashboardBackground />`n        <div className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden px-5">
           <div className="pointer-events-none absolute inset-0">
             <div className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-600/[0.06] blur-[150px]" />
           </div>
@@ -262,89 +263,10 @@ export default function RequestSession() {
 
   return (
     <main
-      className="min-h-[100dvh] bg-[#070910] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white"
+      className="dashboard-home dashboard-surface dashboard-page min-h-[100dvh] bg-[#070910] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white"
     >
-      <div className="flex min-h-[100dvh]">
-        {/* Sidebar */}
-        <aside className="hidden w-64 shrink-0 border-r border-white/[0.06] lg:flex lg:flex-col">
-          <div className="flex h-20 items-center border-b border-white/[0.06] px-6">
-            <Link
-              to="/dashboard"
-              className="flex items-center gap-3"
-            >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04]">
-                <span className="text-sm font-bold">K</span>
-              </div>
-
-              <span className="font-semibold tracking-tight">
-                KoTrack
-              </span>
-            </Link>
-          </div>
-
-          <nav className="flex-1 px-3 py-6">
-            <p className="mb-3 px-3 text-[10px] uppercase tracking-[0.18em] text-white/20">
-              Workspace
-            </p>
-
-            <NavLink
-              to="/dashboard"
-              icon={<DashboardIcon />}
-              label="Dashboard"
-            />
-
-            <NavLink
-              to="/sessions"
-              icon={<SessionIcon />}
-              label="Sessions"
-            />
-
-            <NavLink
-              to="/payments"
-              icon={<WalletIcon />}
-              label="Payments"
-            />
-
-            <div className="my-6 border-t border-white/[0.06]" />
-
-            <p className="mb-3 px-3 text-[10px] uppercase tracking-[0.18em] text-white/20">
-              Account
-            </p>
-
-            <NavLink
-              to="/profile"
-              icon={<UserIcon />}
-              label="Profile"
-            />
-
-            <NavLink
-              to="/settings"
-              icon={<SettingsIcon />}
-              label="Settings"
-            />
-          </nav>
-
-          <div className="border-t border-white/[0.06] p-4">
-            <div className="flex items-center gap-3 rounded-2xl border border-white/[0.06] bg-white/[0.025] p-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.07] text-xs font-semibold">
-                {(user?.name ?? 'User').charAt(0).toUpperCase()}
-              </div>
-
-              <div className="min-w-0">
-                <p className="truncate text-xs font-medium text-white/70">
-                  {user?.name ?? 'User'}
-                </p>
-
-                <p className="mt-0.5 text-[10px] text-white/25">
-                  User ID: #{user?.id ?? '—'}
-                </p>
-              </div>
-            </div>
-          </div>
-        </aside>
-
-        {/* Main */}
-        <div className="min-w-0 flex-1">
+      <DashboardBackground />`n      <div className="relative min-h-[100dvh]">
+        <div className="min-w-0">
           <header className="flex h-20 items-center border-b border-white/[0.06] px-5 sm:px-8 lg:px-10">
             <Link
               to="/sessions"
@@ -366,7 +288,7 @@ export default function RequestSession() {
           </header>
 
           <section className="mx-auto max-w-3xl px-5 py-8 sm:px-8 lg:px-10 lg:py-12">
-            <div className="mb-8">
+            <div className="dashboard-intro mb-8">
               <p className="text-sm text-white/30">
                 Start a new request
               </p>
@@ -412,7 +334,7 @@ export default function RequestSession() {
 
             <form
               onSubmit={handleSubmit}
-              className="min-w-0 rounded-3xl border border-white/[0.07] bg-white/[0.025] p-4 backdrop-blur-xl sm:p-8"
+              className="dashboard-panel min-w-0 rounded-3xl border border-white/[0.07] bg-white/[0.025] p-4 backdrop-blur-xl sm:p-8"
             >
               <div className="grid min-w-0 gap-5 sm:grid-cols-2 sm:gap-6">
                 {/* Date */}
@@ -695,29 +617,6 @@ export default function RequestSession() {
 /* Components                                                                 */
 /* -------------------------------------------------------------------------- */
 
-function NavLink({
-  to,
-  icon,
-  label,
-}: {
-  to: string
-  icon: ReactNode
-  label: string
-}) {
-  return (
-    <Link
-      to={to}
-      className="mb-1 flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm text-white/35 transition hover:bg-white/[0.04] hover:text-white/70"
-    >
-      <span className="flex h-5 w-5 items-center justify-center">
-        {icon}
-      </span>
-
-      {label}
-    </Link>
-  )
-}
-
 function SummaryRow({
   label,
   value,
@@ -741,89 +640,6 @@ function SummaryRow({
 /* -------------------------------------------------------------------------- */
 /* Icons                                                                      */
 /* -------------------------------------------------------------------------- */
-
-function DashboardIcon() {
-  return (
-    <svg
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-    >
-      <rect x="4" y="4" width="6" height="6" rx="1" />
-      <rect x="14" y="4" width="6" height="6" rx="1" />
-      <rect x="4" y="14" width="6" height="6" rx="1" />
-      <rect x="14" y="14" width="6" height="6" rx="1" />
-    </svg>
-  )
-}
-
-function SessionIcon() {
-  return (
-    <svg
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-    >
-      <path d="M6 3h12v18H6z" />
-      <path d="M9 7h6M9 11h6M9 15h4" />
-    </svg>
-  )
-}
-
-function WalletIcon() {
-  return (
-    <svg
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-    >
-      <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H19v16H6.5A2.5 2.5 0 0 1 4 17.5z" />
-      <path d="M4 7h15" />
-      <path d="M15 13h4" />
-    </svg>
-  )
-}
-
-function UserIcon() {
-  return (
-    <svg
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-    >
-      <circle cx="12" cy="8" r="3.5" />
-      <path d="M5 20c.8-3.4 3.1-5 7-5s6.2 1.6 7 5" />
-    </svg>
-  )
-}
-
-function SettingsIcon() {
-  return (
-    <svg
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-    >
-      <circle cx="12" cy="12" r="3" />
-      <path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4 1a7.5 7.5 0 0 0-2-1.2L14.2 3h-4.4l-.3 2.7a7.5 7.5 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.4-1a7.5 7.5 0 0 0 2 1.2l.3 2.7h4.4l.3-2.7a7.5 7.5 0 0 0 2-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z" />
-    </svg>
-  )
-}
 
 function ArrowLeftIcon() {
   return (

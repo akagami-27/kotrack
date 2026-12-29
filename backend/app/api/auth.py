@@ -181,7 +181,7 @@ def _clear_refresh(response: Response):
 
 def _check_refresh_origin(request: Request):
     origin = request.headers.get("origin")
-    allowed = {"http://localhost:5173", "http://127.0.0.1:5173", str(request.base_url).rstrip("/")}
+    allowed = {f"http://{host}:{port}" for host in ("localhost", "127.0.0.1") for port in (5173, 4173, 4174)} | {str(request.base_url).rstrip("/")}
     if origin and origin not in allowed:
         raise HTTPException(status_code=403, detail="Invalid origin")
 
@@ -189,7 +189,10 @@ def _check_refresh_origin(request: Request):
 def refresh_session(request: Request, response: Response, db: Session = Depends(get_db)):
     _check_refresh_origin(request)
     raw = request.cookies.get(_REFRESH_COOKIE)
-    row = db.execute(select(RefreshSession).where(RefreshSession.token_hash == _digest(raw or "")).with_for_update()).scalar_one_or_none()
+    if not raw:
+        _clear_refresh(response)
+        raise HTTPException(status_code=401, detail="Refresh session expired")
+    row = db.execute(select(RefreshSession).where(RefreshSession.token_hash == _digest(raw)).with_for_update()).scalar_one_or_none()
     now = datetime.now(timezone.utc)
     expiry = row.expires_at if row else None
     if expiry and expiry.tzinfo is None:
