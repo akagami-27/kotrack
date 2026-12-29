@@ -33,8 +33,6 @@ export function AuthProvider({
 
   useEffect(() => {
     let cancelled = false
-    let retry: ReturnType<typeof setTimeout> | undefined
-
     async function restoreSession() {
       try {
         const currentUser =
@@ -54,8 +52,10 @@ export function AuthProvider({
           setUser(null)
           setLoading(false)
         } else {
-          // Keep the valid session during temporary network/server failures.
-          retry = setTimeout(restoreSession, 5000)
+          // A temporary server failure must not block the app forever.
+          // Keep the stored token so a subsequent login or reload can retry.
+          setUser(null)
+          setLoading(false)
         }
       }
     }
@@ -63,7 +63,6 @@ export function AuthProvider({
     restoreSession()
     return () => {
       cancelled = true
-      if (retry) clearTimeout(retry)
     }
   }, [])
 
