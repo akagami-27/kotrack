@@ -168,6 +168,12 @@ def test_postgres_login_succeeds_when_users_table_has_no_email(engine) -> None:
             "is_active boolean NOT NULL) ON COMMIT DROP"
         ))
         session.execute(text(
+            "CREATE TEMP TABLE refresh_sessions ("
+            "token_hash varchar(64) PRIMARY KEY, "
+            "user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE, "
+            "expires_at timestamp with time zone NOT NULL) ON COMMIT DROP"
+        ))
+        session.execute(text(
             "INSERT INTO users (id, name, password_hash, role, is_active) "
             "VALUES (1, 'legacy-schema-user', :password_hash, 'USER', true)"
         ), {"password_hash": hash_password("Correct-Horse-27")})

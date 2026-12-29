@@ -4,7 +4,7 @@ import {
   type ReactNode,
 } from 'react'
 
-import { apiRequest } from '../api/client'
+import { apiRequest, endSession, SessionExpiredError } from '../api/client'
 import { AuthContext, type User } from './AuthContextValue'
 
 type LoginResponse = {
@@ -14,32 +14,6 @@ type LoginResponse = {
 
 
 const TOKEN_KEY = 'kotrack_access_token'
-
-function isTokenExpired(token: string): boolean {
-  try {
-    const parts = token.split('.')
-
-    if (parts.length !== 3) {
-      return true
-    }
-
-    const payload = JSON.parse(
-      atob(
-        parts[1]
-          .replace(/-/g, '+')
-          .replace(/_/g, '/'),
-      ),
-    )
-
-    if (!payload.exp) {
-      return false
-    }
-
-    return payload.exp * 1000 <= Date.now()
-  } catch {
-    return true
-  }
-}
 
 export function AuthProvider({
   children,
@@ -58,45 +32,38 @@ export function AuthProvider({
     useState(true)
 
   useEffect(() => {
+    let cancelled = false
     async function restoreSession() {
-      const storedToken =
-        localStorage.getItem(TOKEN_KEY)
-
-      if (
-        !storedToken ||
-        isTokenExpired(storedToken)
-      ) {
-        localStorage.removeItem(TOKEN_KEY)
-        setToken(null)
-        setUser(null)
-        setLoading(false)
-        return
-      }
-
       try {
         const currentUser =
           await apiRequest<User>(
             '/api/users/me',
-            {
-              headers: {
-                Authorization:
-                  `Bearer ${storedToken}`,
-              },
-            },
           )
 
-        setToken(storedToken)
+        if (cancelled) return
+        setToken(localStorage.getItem(TOKEN_KEY))
         setUser(currentUser)
-      } catch {
-        localStorage.removeItem(TOKEN_KEY)
-        setToken(null)
-        setUser(null)
-      } finally {
         setLoading(false)
+      } catch (error) {
+        if (cancelled) return
+        if (error instanceof SessionExpiredError) {
+          localStorage.removeItem(TOKEN_KEY)
+          setToken(null)
+          setUser(null)
+          setLoading(false)
+        } else {
+          // A temporary server failure must not block the app forever.
+          // Keep the stored token so a subsequent login or reload can retry.
+          setUser(null)
+          setLoading(false)
+        }
       }
     }
 
     restoreSession()
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   async function login(
@@ -170,6 +137,7 @@ export function AuthProvider({
   }
 
   function logout() {
+    void endSession().catch(() => { /* local logout still completes */ })
     localStorage.removeItem(TOKEN_KEY)
     setToken(null)
     setUser(null)

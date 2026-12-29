@@ -356,7 +356,7 @@ export default function Payments() {
 
   return (
     <main
-      className="min-h-[100dvh] bg-[#070910] pt-[env(safe-area-inset-top)] text-white"
+      className="dashboard-surface dashboard-page min-h-[100dvh] bg-[#070910] pt-[env(safe-area-inset-top)] text-white"
     >
       {/* HEADER */}
 
@@ -366,7 +366,7 @@ export default function Payments() {
             to="/dashboard"
             className="flex min-w-0 items-center gap-2.5"
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] sm:h-9 sm:w-9 sm:rounded-xl">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] sm:h-9 sm:w-9">
               <span className="text-sm font-bold">
                 K
               </span>
@@ -386,7 +386,7 @@ export default function Payments() {
           <div className="flex items-center gap-1.5 sm:gap-2">
             <Link
               to="/profile"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] sm:h-auto sm:w-auto sm:gap-2 sm:px-3 sm:py-2"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] transition hover:bg-white/[0.07] sm:h-9 sm:w-auto sm:gap-2 sm:px-3"
               aria-label="Profile"
             >
               {avatar ? (
@@ -412,7 +412,7 @@ export default function Payments() {
 
             <Link
               to="/dashboard"
-              className="hidden rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/50 transition hover:bg-white/[0.07] hover:text-white sm:block"
+              className="hidden h-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-white/50 transition hover:bg-white/[0.07] hover:text-white sm:inline-flex"
             >
               Dashboard
             </Link>
@@ -420,7 +420,7 @@ export default function Payments() {
             <button
               type="button"
               onClick={logout}
-              className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[10px] text-white/50 transition hover:border-red-400/20 hover:bg-red-400/[0.06] hover:text-red-300 sm:px-4 sm:text-xs"
+              className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs leading-none text-white/50 transition hover:border-red-400/20 hover:bg-red-400/[0.06] hover:text-red-300 sm:h-9 sm:min-h-0"
             >
               Logout
             </button>
@@ -433,7 +433,7 @@ export default function Payments() {
       <div className="mx-auto max-w-6xl px-4 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-8 sm:py-8 sm:pb-8">
         {/* TITLE */}
 
-        <section>
+        <section className="dashboard-intro">
           <p className="text-[9px] uppercase tracking-[0.15em] text-white/25 sm:text-[10px]">
             Account
           </p>
@@ -451,7 +451,7 @@ export default function Payments() {
         {/* LOADING */}
 
         {loading && (
-          <section className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.025] p-6 text-center">
+          <section className="dashboard-panel mt-4 rounded-xl border border-white/[0.07] bg-white/[0.025] p-6 text-center">
             <p className="text-xs text-white/35">
               Loading payments...
             </p>
@@ -466,7 +466,7 @@ export default function Payments() {
                 DESKTOP: 4 x 1
                ====================================================== */}
 
-            <section className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-6 sm:gap-3 lg:grid-cols-4">
+            <section className="dashboard-stats mt-4 grid grid-cols-2 gap-2.5 sm:mt-6 sm:gap-3 lg:grid-cols-4">
               <SummaryCard
                 label="Current balance"
                 value={`RM ${currentBalance.toFixed(2)}`}
@@ -519,7 +519,7 @@ export default function Payments() {
                 SUBMIT PAYMENT
                ====================================================== */}
 
-            <section className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 sm:mt-5 sm:rounded-2xl sm:p-5">
+            <section className="dashboard-panel mt-4 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 sm:mt-5 sm:rounded-2xl sm:p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-[8px] uppercase tracking-[0.14em] text-white/25 sm:text-[10px]">
@@ -769,7 +769,7 @@ export default function Payments() {
                 MOBILE: 2 COLUMNS
                ====================================================== */}
 
-            <section className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 sm:mt-5 sm:rounded-2xl sm:p-4">
+            <section className="dashboard-panel mt-4 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 sm:mt-5 sm:rounded-2xl sm:p-4">
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <p className="text-[8px] uppercase tracking-[0.14em] text-white/25 sm:text-[10px]">
@@ -818,7 +818,7 @@ export default function Payments() {
 
             {/* INFORMATION */}
 
-            <section className="mt-4 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 sm:mt-5 sm:rounded-2xl sm:p-4">
+            <section className="dashboard-panel mt-4 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 sm:mt-5 sm:rounded-2xl sm:p-4">
               <div className="flex items-start gap-2.5">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.07] bg-white/[0.03] text-[10px] text-white/45">
                   i
@@ -861,7 +861,7 @@ function SummaryCard({
   emphasis?: 'normal' | 'warning' | 'positive'
 }) {
   return (
-    <div className="min-w-0 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 sm:rounded-2xl sm:p-4">
+    <div className="dashboard-stat min-w-0 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 sm:rounded-2xl sm:p-4">
       <div className="flex min-w-0 items-center justify-between gap-1">
         <p className="truncate text-[8px] uppercase tracking-[0.1em] text-white/25 sm:text-[10px]">
           {label}
@@ -899,7 +899,7 @@ function OutstandingSummaryCard({
   admins: AdminOutstanding[]
 }) {
   return (
-    <section className="flex min-h-[118px] flex-col rounded-xl border border-violet-300/30 bg-violet-400/[0.045] p-3 sm:min-h-[132px] sm:rounded-2xl sm:p-4">
+    <section className="dashboard-stat flex min-h-[118px] flex-col rounded-xl border border-violet-300/30 bg-violet-400/[0.045] p-3 sm:min-h-[132px] sm:rounded-2xl sm:p-4">
       <div className="flex items-center justify-between gap-2">
         <p className="text-[9px] uppercase tracking-wider text-violet-200/75">
           Your outstanding
@@ -960,7 +960,7 @@ function PaymentCard({
     Boolean(payment.receipt_url)
 
   return (
-    <article className="min-w-0 rounded-xl border border-white/[0.06] bg-black/10 p-2.5 sm:rounded-2xl sm:p-3.5">
+    <article className="dashboard-stat min-w-0 rounded-xl border border-white/[0.06] bg-black/10 p-2.5 sm:rounded-2xl sm:p-3.5">
       {/* TOP */}
 
       <div className="flex items-start justify-between gap-2">

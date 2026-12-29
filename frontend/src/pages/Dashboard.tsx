@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { motion, useReducedMotion } from 'motion/react'
+import { ArrowUpRight, CircleUserRound, Coffee, Wallet } from 'lucide-react'
+import DashboardBackground from '../components/DashboardBackground'
 
 import { apiRequest } from '../api/client'
 import { useAuth } from '../auth/useAuth'
@@ -59,6 +62,7 @@ type Payment = {
 
 export default function Dashboard() {
   const { user, logout } = useAuth()
+  const reduceMotion = useReducedMotion()
 
   const [profile, setProfile] =
     useState<UserProfile | null>(null)
@@ -179,12 +183,13 @@ export default function Dashboard() {
 
   return (
     <main
-      className="min-h-[100dvh] bg-[#070910] text-white"
+      className="dashboard-surface dashboard-home min-h-[100dvh] bg-[#070910] text-white"
       style={{
         paddingBottom:
           'env(safe-area-inset-bottom)',
       }}
     >
+      <DashboardBackground />
       {/* Header */}
 
       <header
@@ -198,9 +203,9 @@ export default function Dashboard() {
 
           <Link
             to="/"
-            className="flex items-center gap-2.5"
+            className="flex min-w-0 shrink items-center gap-2.5"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] sm:h-8 sm:w-8">
               <span className="text-sm font-bold">
                 K
               </span>
@@ -223,7 +228,7 @@ export default function Dashboard() {
 
             <Link
               to="/profile"
-              className="hidden items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 transition hover:bg-white/[0.07] sm:flex"
+              className="hidden h-9 shrink-0 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 transition hover:bg-white/[0.07] sm:flex"
             >
               {avatar ? (
                 <img
@@ -249,7 +254,7 @@ export default function Dashboard() {
             <Link
               to="/profile"
               aria-label="Profile"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] sm:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] sm:hidden"
             >
               {avatar ? (
                 <img
@@ -271,7 +276,7 @@ export default function Dashboard() {
             {isAdminRole(user?.role) && (
               <Link
                 to="/admin"
-                className="rounded-lg border border-violet-400/10 bg-violet-400/[0.05] px-2.5 py-1.5 text-[10px] text-violet-300 transition hover:bg-violet-400/[0.10] sm:px-3 sm:text-xs"
+                className="inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-violet-400/10 bg-violet-400/[0.05] px-3 text-xs leading-none text-violet-300 transition hover:bg-violet-400/[0.10] sm:h-9 sm:min-h-0"
               >
                 Admin
               </Link>
@@ -280,7 +285,7 @@ export default function Dashboard() {
             {isSuperAdminRole(user?.role) && (
               <Link
                 to="/admin/users"
-                className="hidden rounded-lg border border-cyan-300/10 bg-cyan-300/[0.04] px-3 py-1.5 text-xs text-cyan-200/70 transition hover:bg-cyan-300/[0.08] sm:block"
+                className="hidden h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-cyan-300/10 bg-cyan-300/[0.04] px-3 text-xs leading-none text-cyan-200/70 transition hover:bg-cyan-300/[0.08] sm:inline-flex"
               >
                 Users
               </Link>
@@ -290,7 +295,7 @@ export default function Dashboard() {
 
             <Link
               to="/payments"
-              className="hidden rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-white/50 transition hover:bg-white/[0.07] hover:text-white sm:block"
+              className="hidden h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs leading-none text-white/50 transition hover:bg-white/[0.07] hover:text-white sm:inline-flex"
             >
               Payments
             </Link>
@@ -300,7 +305,7 @@ export default function Dashboard() {
             <button
               type="button"
               onClick={logout}
-              className="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-white/10 bg-white/[0.03] px-3 text-[10px] font-medium leading-none text-white/55 transition hover:border-red-400/20 hover:bg-red-400/[0.06] hover:text-red-300 sm:h-9 sm:text-xs"
+              className="inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs font-medium leading-none text-white/55 transition hover:border-red-400/20 hover:bg-red-400/[0.06] hover:text-red-300 sm:h-9 sm:min-h-0"
             >
               Logout
             </button>
@@ -315,17 +320,18 @@ export default function Dashboard() {
 
         {/* Greeting */}
 
-        <section>
+        <motion.section className="dashboard-intro relative isolate overflow-hidden" initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+          <motion.div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-24 -z-10 h-72 w-72 rounded-full bg-violet-500/25 blur-3xl" animate={reduceMotion ? undefined : { x: [0, 24, 0], y: [0, 18, 0] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }} />
           <div className="flex items-center gap-3">
 
             {avatar ? (
               <img
                 src={avatar}
                 alt="Profile avatar"
-                className="h-11 w-11 rounded-xl border border-white/10 object-cover sm:h-12 sm:w-12"
+                className="h-11 w-11 shrink-0 rounded-xl border border-white/10 object-cover sm:h-12 sm:w-12"
               />
             ) : (
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-lg font-semibold text-white/70 sm:h-12 sm:w-12">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-lg font-semibold text-white/70 sm:h-12 sm:w-12">
                 {displayName
                   .charAt(0)
                   .toUpperCase()}
@@ -343,29 +349,34 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <p className="mt-2 text-xs leading-5 text-white/35 sm:text-sm">
+          <div className="relative">
+          <p className="mt-2 text-xs leading-5 text-white/50 sm:text-sm">
             Keep track of your drink sessions,
             balances, and payments.
           </p>
+
+          </div>
 
           {/* Mobile navigation */}
 
           <div className="mt-3 flex gap-2 sm:hidden">
             <Link
               to="/sessions"
-              className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] text-white/50 transition hover:bg-white/[0.07] hover:text-white"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-white/50 transition hover:bg-white/[0.07] hover:text-white"
             >
+              <Coffee aria-hidden="true" size={16} strokeWidth={1.8} className="text-violet-300" />
               Sessions
             </Link>
 
             <Link
               to="/payments"
-              className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] text-white/50 transition hover:bg-white/[0.07] hover:text-white"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-white/70 transition hover:bg-white/[0.07] hover:text-white"
             >
+              <Wallet aria-hidden="true" size={16} strokeWidth={1.8} className="text-cyan-300" />
               Payments
             </Link>
           </div>
-        </section>
+        </motion.section>
 
         {/* Loading */}
 
@@ -396,7 +407,7 @@ export default function Dashboard() {
 
             {/* Financial overview */}
 
-            <section className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:gap-3 lg:grid-cols-4">
+            <section className="dashboard-stats mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:gap-3 lg:grid-cols-4">
 
               <StatCard
                 label="Current balance"
@@ -458,7 +469,7 @@ export default function Dashboard() {
 
             {/* Recent activity */}
 
-            <section className="mt-4 grid gap-4 lg:mt-5 lg:grid-cols-[1.4fr_1fr]">
+            <section className="dashboard-activity mt-4 grid gap-4 lg:mt-5 lg:grid-cols-[1.4fr_1fr]">
 
               {/* Sessions */}
 
@@ -563,7 +574,7 @@ export default function Dashboard() {
             {/* 2 × 2 ACTION GRID                                             */}
             {/* ============================================================ */}
 
-            <section className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-3">
+            <section className="dashboard-actions mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-3">
 
               <ActionCard
                 title="Request a session"
@@ -615,7 +626,7 @@ function StatCard({
   positive?: boolean
 }) {
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3 sm:rounded-2xl sm:p-4">
+    <div className="dashboard-stat rounded-xl border border-white/[0.08] bg-white/[0.025] p-3 sm:rounded-2xl sm:p-4">
 
       <div className="flex min-h-[18px] items-center justify-between gap-1">
 
@@ -637,9 +648,9 @@ function StatCard({
 
       </div>
 
-      <p className="mt-2 text-lg font-semibold tracking-tight sm:mt-3 sm:text-xl">
+      <motion.p key={value} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="mt-2 text-lg font-semibold tracking-tight tabular-nums sm:mt-3 sm:text-xl">
         {value}
-      </p>
+      </motion.p>
 
       <p className="mt-0.5 truncate text-[9px] text-white/30 sm:text-[10px]">
         {description}
@@ -787,12 +798,15 @@ function ActionCard({
   description: string
   to: string
 }) {
+  const ActionIcon = to === '/sessions/new' ? Coffee : to === '/payments' ? Wallet : CircleUserRound
+
   return (
     <Link
       to={to}
-      className="flex min-h-[105px] flex-col rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 transition hover:border-white/[0.14] hover:bg-white/[0.04] sm:min-h-[125px] sm:rounded-2xl sm:p-4"
+      className="dashboard-action flex min-h-[105px] flex-col rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 transition hover:border-white/[0.14] hover:bg-white/[0.04] sm:min-h-[125px] sm:rounded-2xl sm:p-4"
     >
 
+      <ActionIcon aria-hidden="true" size={20} strokeWidth={1.7} className="mb-3 text-violet-300" />
       <p className="text-xs font-medium sm:text-sm">
         {title}
       </p>
@@ -802,7 +816,7 @@ function ActionCard({
       </p>
 
       <p className="mt-auto pt-2 text-[9px] text-white/40 sm:pt-3 sm:text-[10px]">
-        Open →
+        <span className="inline-flex items-center gap-1">Open <ArrowUpRight aria-hidden="true" size={12} /></span>
       </p>
 
     </Link>
