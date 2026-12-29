@@ -83,7 +83,7 @@ export async function apiRequest<T>(
     }
   } catch (error) {
     if (error instanceof SessionExpiredError) throw error
-    throw new Error('Unable to connect to KoTrack server. Please make sure the backend is running.')
+    throw new Error('Unable to connect to KoTrack server. Please make sure the backend is running.', { cause: error })
   }
 
   if (response.status === 401 && !publicAuth) {
