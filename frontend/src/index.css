@@ -123,6 +123,26 @@ select {
   height: 100%;
   pointer-events: none;
   opacity: .48;
+  overflow: hidden;
+  background: #070910;
+}
+.dashboard-shader::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  background: radial-gradient(ellipse at 30% 35%, #5b21b6, transparent 55%), radial-gradient(ellipse at 70% 65%, #0ea5e9, transparent 55%), #0b0b2b;
+  animation: dashboard-light-drift 12s ease-in-out infinite;
+}
+.dashboard-shader-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.dashboard-shader-canvas.is-ready { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-shader::before { animation: none; }
 }
 .dashboard-home > header,
 .dashboard-home > footer {

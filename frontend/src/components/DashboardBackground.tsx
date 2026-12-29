@@ -71,7 +71,7 @@ void main() {
     acc+=palette(i/4.0)*w;wsum+=w;
   }
   vec3 col=acc/wsum;
-  float shadow=smoothstep(1.3,0.2,length(s*vec2(0.8,1.1)));
+  float shadow=1.0-smoothstep(0.2,1.3,length(s*vec2(0.8,1.1)));
   col*=0.25+0.75*shadow;
   col+=(grainHash(gl_FragCoord.xy+vec2(u_seed*17.0,u_seed*31.0))-0.5)*u_grain;
   gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);
@@ -109,33 +109,37 @@ export default function DashboardBackground() {
     gl.uniform4f(gl.getUniformLocation(program,'u_transform'),1,0,0,1)
     const scene=gl.getUniformLocation(program,'u_scene')
     const resize=()=>{
-      const dpr=Math.min(window.devicePixelRatio||1,2)
+      const dpr=Math.min(window.devicePixelRatio||1,window.matchMedia('(pointer: coarse)').matches?1:1.5)
       const w=Math.max(1,Math.round(canvas.clientWidth*dpr)),h=Math.max(1,Math.round(canvas.clientHeight*dpr))
       if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
       gl.viewport(0,0,w,h)
     }
-    const observer=new ResizeObserver(resize);observer.observe(canvas);resize()
+    const observer=new ResizeObserver(()=>{resize();sync()});observer.observe(canvas);resize()
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame=0,elapsed=0,last=0
     const draw=(now:number)=>{
       frame=0
       if(last)elapsed+=now-last
       last=now
-      resize()
+      if(gl.isContextLost())return
       gl.uniform4f(scene,canvas.width,canvas.height,elapsed*.001*1.52,5)
       gl.drawArrays(gl.TRIANGLES,0,3)
+      canvas.classList.add('is-ready')
       if(!reduced.matches&&!document.hidden)frame=requestAnimationFrame(draw)
     }
     const sync=()=>{
       cancelAnimationFrame(frame);frame=0;last=0
       if(!document.hidden)draw(performance.now())
     }
+    const lost=(event:Event)=>{event.preventDefault();cancelAnimationFrame(frame);canvas.classList.remove('is-ready')}
+    canvas.addEventListener('webglcontextlost',lost)
     document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);sync()
     return ()=>{
       cancelAnimationFrame(frame);observer.disconnect()
+      canvas.removeEventListener('webglcontextlost',lost)
       document.removeEventListener('visibilitychange',sync);reduced.removeEventListener('change',sync)
       gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs)
     }
   },[])
-  return <canvas ref={ref} aria-hidden="true" className="dashboard-shader" />
+  return <div aria-hidden="true" className="dashboard-shader"><canvas ref={ref} className="dashboard-shader-canvas" /></div>
 }
