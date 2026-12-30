@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CreditCard, LayoutDashboard, ShieldCheck, Wallet } from 'lucide-react'
 
 import { apiRequest } from '../api/client'
 import { useAuth } from '../auth/useAuth'
@@ -162,8 +163,8 @@ export default function AdminPayments() {
             to="/admin"
             className="flex items-center gap-3"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04]">
-              <span className="font-bold">K</span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-300/20 bg-amber-300/[0.05] text-amber-200">
+              <CreditCard size={17} strokeWidth={1.8} />
             </div>
 
             <div>
@@ -181,7 +182,7 @@ export default function AdminPayments() {
             to="/admin"
             className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/50 transition hover:bg-white/[0.06] hover:text-white"
           >
-            Admin Dashboard
+            <LayoutDashboard className="mr-2 inline" size={14} />Admin Dashboard
           </Link>
 
         </div>
@@ -195,7 +196,8 @@ export default function AdminPayments() {
             Administration
           </p>
 
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight">
+          <h1 className="mt-3 flex items-center gap-3 text-4xl font-semibold tracking-tight">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-amber-300/15 bg-amber-300/[0.06] text-amber-200"><Wallet size={22} /></span>
             Payment Management
           </h1>
 
@@ -322,7 +324,7 @@ export default function AdminPayments() {
           <div className="flex gap-4">
 
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03]">
-              <span className="text-sm">i</span>
+              <ShieldCheck size={18} className="text-amber-200/70" />
             </div>
 
             <div>
