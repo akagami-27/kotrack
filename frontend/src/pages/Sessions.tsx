@@ -39,6 +39,7 @@ type UserDirectoryEntry = {
 type DrinkSession = {
   id: number
   session_date: string
+  note?: string | null
   packets_used: string | number
   price_per_packet: string | number
   total_cost: string | number
@@ -813,6 +814,16 @@ function SessionDetails({
           </section>
         )}
 
+        {/* SESSION NOTE */}
+        <section className="dashboard-panel mt-4 rounded-xl border border-white/[0.07] bg-white/[0.025] p-4 sm:mt-5 sm:rounded-2xl sm:p-5">
+          <p className="text-[8px] uppercase tracking-[0.14em] text-white/25 sm:text-[10px]">Session note</p>
+          {session.note?.trim() ? (
+            <p className="mt-2 whitespace-pre-wrap break-words text-xs leading-6 text-white/70 sm:text-sm">{session.note}</p>
+          ) : (
+            <p className="mt-2 text-xs text-white/30">No note was added for this session.</p>
+          )}
+        </section>
+
         {/* PARTICIPANTS */}
 
         <section className="dashboard-panel mt-4 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 sm:mt-5 sm:rounded-2xl sm:p-4">
@@ -1032,6 +1043,7 @@ function EditSessionModal({
   const [handlerId, setHandlerId] = useState(
     session.handler_id ? String(session.handler_id) : '',
   )
+  const [note, setNote] = useState(session.note ?? '')
 
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -1083,6 +1095,7 @@ function EditSessionModal({
               participant_user_ids:
                 participants,
               handler_id: handlerId ? Number(handlerId) : null,
+              note: note.trim() || null,
             }),
           },
         )
@@ -1218,6 +1231,19 @@ function EditSessionModal({
             </select>
           </label>
           </div>
+
+          <label className="mt-3 block shrink-0">
+            <span className="mb-1.5 block text-[11px] text-white/45">Session note</span>
+            <textarea
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              maxLength={2000}
+              rows={3}
+              disabled={saving}
+              placeholder="Add details for participants..."
+              className="block min-h-20 w-full resize-y rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white placeholder:text-white/20 outline-none focus:border-white/25 disabled:opacity-50"
+            />
+          </label>
 
           {/* PARTICIPANTS */}
 

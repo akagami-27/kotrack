@@ -67,7 +67,8 @@ void main() {
   for(int k=0;k<5;k++) {
     float i=float(k);
     vec2 c=vec2(0.6*sin(u_time*(0.2+0.04*i)+i*1.9+u_seed),0.35*cos(u_time*(0.16+0.03*i)+i*2.6));
-    float w=1.0/pow(length(s-c)+0.08,2.0+2.0*u_intensity);
+    float d=length(s-c)+0.08;
+    float w=pow(0.08/d,2.0+2.0*u_intensity);
     acc+=palette(i/4.0)*w;wsum+=w;
   }
   vec3 col=acc/wsum;

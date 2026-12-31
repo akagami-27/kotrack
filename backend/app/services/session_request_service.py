@@ -263,6 +263,7 @@ def approve_session_request(
             participant_user_ids=participant_user_ids,
             created_by=admin_user_id,
             handler_id=handler_id,
+            note=request.note,
             commit=False,
         )
 

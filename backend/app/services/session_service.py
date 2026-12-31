@@ -226,6 +226,7 @@ def create_drink_session(
     participant_user_ids: list[int],
     created_by: int,
     handler_id: int | None = None,
+    note: str | None = None,
     price_per_packet: Decimal = DEFAULT_PRICE_PER_PACKET,
     commit: bool = True,
 ) -> DrinkSession:
@@ -273,6 +274,7 @@ def create_drink_session(
 
     drink_session = DrinkSession(
         session_date=session_date,
+        note=note.strip() if note and note.strip() else None,
         packets_used=Decimal(packets_used),
         price_per_packet=Decimal(price_per_packet),
         total_cost=total_cost,
@@ -316,6 +318,8 @@ def update_drink_session(
     price_per_packet: Decimal | None = None,
     handler_id: int | None = None,
     update_handler: bool = False,
+    note: str | None = None,
+    update_note: bool = False,
 ) -> DrinkSession:
     """
     Update an existing drink session.
@@ -406,6 +410,9 @@ def update_drink_session(
 
     # Apply session updates only after allocation validation succeeds.
     drink_session.session_date = new_session_date
+
+    if update_note:
+        drink_session.note = note.strip() if note and note.strip() else None
     drink_session.packets_used = new_packets_used
     drink_session.price_per_packet = new_price_per_packet
     drink_session.total_cost = total_cost

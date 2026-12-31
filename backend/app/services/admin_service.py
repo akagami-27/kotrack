@@ -566,6 +566,72 @@ def get_highest_debt_users(
     return users[:limit]
 
 
+def get_handler_debt_users(
+    db: Session,
+    handler_id: int,
+    limit: int = 5,
+) -> list[dict]:
+    """Return positive outstanding balances for sessions owned by one handler.
+
+    Confirmed payments are credited through session allocations, allowing a
+    participant to have separate balances with different session handlers.
+    """
+    owed = (
+        select(
+            SessionParticipant.user_id.label("user_id"),
+            func.coalesce(func.sum(SessionParticipant.amount_owed), ZERO).label("total_owed"),
+        )
+        .join(DrinkSession, DrinkSession.id == SessionParticipant.session_id)
+        .where(DrinkSession.handler_id == handler_id)
+        .group_by(SessionParticipant.user_id)
+        .subquery()
+    )
+
+    paid = (
+        select(
+            SessionParticipant.user_id.label("user_id"),
+            func.coalesce(func.sum(PaymentAllocation.amount), ZERO).label("total_paid"),
+        )
+        .join(DrinkSession, DrinkSession.id == SessionParticipant.session_id)
+        .join(PaymentAllocation, PaymentAllocation.session_participant_id == SessionParticipant.id)
+        .join(Payment, Payment.id == PaymentAllocation.payment_id)
+        .where(
+            DrinkSession.handler_id == handler_id,
+            Payment.status == PaymentStatus.CONFIRMED,
+        )
+        .group_by(SessionParticipant.user_id)
+        .subquery()
+    )
+
+    rows = db.execute(
+        select(
+            User.id.label("user_id"),
+            User.name.label("name"),
+            owed.c.total_owed,
+            func.coalesce(paid.c.total_paid, ZERO).label("total_paid"),
+        )
+        .join(owed, owed.c.user_id == User.id)
+        .outerjoin(paid, paid.c.user_id == User.id)
+        .where(User.is_active.is_(True))
+    ).all()
+
+    balances = []
+    for row in rows:
+        total_owed = Decimal(row.total_owed)
+        total_paid = Decimal(row.total_paid)
+        balance = total_owed - total_paid
+        if balance > ZERO:
+            balances.append({
+                "user_id": row.user_id,
+                "name": row.name,
+                "total_owed": total_owed,
+                "total_paid": total_paid,
+                "balance": balance,
+            })
+
+    return sorted(balances, key=lambda user: user["balance"], reverse=True)[:limit]
+
+
 def get_highest_spenders(
     db: Session,
     limit: int = 5,
@@ -647,17 +713,28 @@ def get_admin_analytics(
         handler_id=handler_id,
     )
 
+    # Debt Monitor is handler-specific for every admin role, including the
+    # Super Admin. This keeps each administrator's personal receivables
+    # separate instead of mixing debts from other handlers' sessions.
+    debt_handler_id = (
+        current_user.id
+        if current_user is not None
+        and current_user.role in (UserRole.ADMIN, UserRole.SUPER_ADMIN)
+        else None
+    )
+    debt_users = (
+        get_handler_debt_users(db, handler_id=debt_handler_id)
+        if debt_handler_id is not None
+        else get_highest_debt_users(db)
+    )
+
     response = {
         "summary": get_admin_summary(
             db,
             handler_id=handler_id,
         ),
         "users": users,
-        "highest_debt_users": sorted(
-            users,
-            key=lambda user: user["balance"],
-            reverse=True,
-        )[:5],
+        "highest_debt_users": debt_users,
         "highest_spenders": get_highest_spenders(
             db,
             limit=5,

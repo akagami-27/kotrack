@@ -129,6 +129,56 @@ def test_super_admin_sees_sessions_assigned_to_both_admins(db: Session):
         client.close()
 
 
+def test_super_admin_debt_monitor_only_shows_debts_from_own_sessions(db: Session):
+    ahmad = add_user(db, "Ahmad", UserRole.ADMIN)
+    siti = add_user(db, "Siti", UserRole.ADMIN)
+    root = add_user(db, "Root", UserRole.SUPER_ADMIN)
+    member_a = add_user(db, "Member A", UserRole.USER)
+    member_s = add_user(db, "Member S", UserRole.USER)
+    member_root = add_user(db, "Member Root", UserRole.USER)
+    add_session(db, creator=root, handler=ahmad, participant=member_a)
+    add_session(db, creator=root, handler=siti, participant=member_s)
+    add_session(db, creator=root, handler=root, participant=member_root)
+    db.commit()
+
+    client = as_user(db, root)
+    try:
+        response = client.get("/api/admin/analytics")
+        assert response.status_code == 200
+
+        # The Super Admin's general user/session view remains system-wide,
+        # but Debt Monitor contains only debts owed on their own sessions.
+        assert {row["name"] for row in response.json()["users"]} >= {
+            "Member A",
+            "Member S",
+            "Member Root",
+        }
+        debt_users = response.json()["highest_debt_users"]
+        assert [row["name"] for row in debt_users] == ["Member Root"]
+    finally:
+        client.close()
+
+
+def test_each_admin_sees_shared_participant_debt_for_their_own_sessions(db: Session):
+    ahmad = add_user(db, "Ahmad", UserRole.ADMIN)
+    siti = add_user(db, "Siti", UserRole.ADMIN)
+    root = add_user(db, "Root", UserRole.SUPER_ADMIN)
+    shared_member = add_user(db, "Shared Member", UserRole.USER)
+    add_session(db, creator=root, handler=ahmad, participant=shared_member)
+    add_session(db, creator=root, handler=siti, participant=shared_member)
+    db.commit()
+
+    for handler in (ahmad, siti):
+        client = as_user(db, handler)
+        try:
+            response = client.get("/api/admin/analytics")
+            assert response.status_code == 200
+            debt_users = response.json()["highest_debt_users"]
+            assert [row["name"] for row in debt_users] == ["Shared Member"]
+        finally:
+            client.close()
+
+
 def test_admin_created_session_is_assigned_and_only_handler_can_reopen(db: Session):
     ahmad = add_user(db, "Ahmad", UserRole.ADMIN)
     siti = add_user(db, "Siti", UserRole.ADMIN)

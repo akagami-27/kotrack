@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { ChartNoAxesCombined, Plus, RefreshCw } from 'lucide-react'
 
 import { apiRequest } from '../api/client'
 import { useAuth } from '../auth/useAuth'
@@ -37,6 +38,7 @@ type ManagedUser = {
 type DrinkSession = {
   id: number
   session_date: string
+  note?: string | null
   packets_used: string | number
   price_per_packet: string | number
   total_cost: string | number
@@ -52,12 +54,6 @@ type UserAnalytics = {
   total_owed: number
   total_paid: number
   balance: number
-}
-
-type HighestSpender = {
-  user_id: number
-  name: string
-  total_spent: number
 }
 
 type Payment = {
@@ -112,21 +108,12 @@ type AnalyticsResponse = {
   financial_breakdown?: FinancialBreakdown
   users: UserAnalytics[]
   highest_debt_users: UserAnalytics[]
-  highest_spenders: HighestSpender[]
 }
 
 const PAGE_SIZE = 5
 
 export default function AdminDashboard() {
   const { user, updateUser } = useAuth()
-
-  const [currentTime, setCurrentTime] = useState(() =>
-    new Date().toLocaleTimeString('en-MY', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    }),
-  )
 
   const [requests, setRequests] = useState<SessionRequest[]>([])
   const [users, setUsers] = useState<ManagedUser[]>([])
@@ -264,20 +251,6 @@ export default function AdminDashboard() {
       loadPayments(),
     ])
   }, [loadAnalytics, loadPayments, loadRequests, loadSessions, loadUsers])
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setCurrentTime(
-        new Date().toLocaleTimeString('en-MY', {
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false,
-        }),
-      )
-    }, 1000)
-
-    return () => window.clearInterval(timer)
-  }, [])
 
   useEffect(() => {
     if (!isAdminRole(user?.role)) {
@@ -421,16 +394,6 @@ export default function AdminDashboard() {
     [requests],
   )
 
-  const approvedRequests = useMemo(
-    () => requests.filter((request) => request.status === 'APPROVED'),
-    [requests],
-  )
-
-  const rejectedRequests = useMemo(
-    () => requests.filter((request) => request.status === 'REJECTED'),
-    [requests],
-  )
-
   const activeUsers = useMemo(
     () => users.filter((account) => account.is_active),
     [users],
@@ -470,9 +433,6 @@ export default function AdminDashboard() {
     [sessions],
   )
 
-  const totalRequestedPackets = totalConsumedPackets
-  const approvedPackets = totalConsumedPackets
-
   const financialBreakdown = analytics?.financial_breakdown
 
     const renderSessionFinancialBucket = (
@@ -509,7 +469,7 @@ export default function AdminDashboard() {
         bucket?.total_outstanding !== undefined
 
       return (
-        <div className="rounded-xl border border-cyan-300/[0.10] bg-black/20 p-3">
+        <div className="rounded-xl border border-amber-300/[0.10] bg-black/20 p-3">
           <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/45">
             {label}
           </p>
@@ -531,7 +491,7 @@ export default function AdminDashboard() {
 
             <div>
               <p className="text-[9px] text-white/35">Session Value</p>
-              <p className="mt-1 text-sm font-semibold text-cyan-200">
+              <p className="mt-1 text-sm font-semibold text-amber-200">
                 {formatRM(sessionValue)}
               </p>
             </div>
@@ -568,7 +528,7 @@ export default function AdminDashboard() {
               <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/[0.06] pt-3">
                 <div>
                   <p className="text-[9px] text-white/35">Handler Collected</p>
-                  <p className="mt-1 text-sm font-semibold text-cyan-200">
+                  <p className="mt-1 text-sm font-semibold text-amber-200">
                     {formatRM(handlerCollected)}
                   </p>
                 </div>
@@ -587,14 +547,14 @@ export default function AdminDashboard() {
                   <p className="text-[9px] text-white/35">
                     Collection Ratio
                   </p>
-                  <p className="font-mono text-[10px] text-cyan-200">
+                  <p className="font-mono text-[10px] text-amber-200">
                     {collectionRate.toFixed(1)}%
                   </p>
                 </div>
 
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
                   <div
-                    className="h-full rounded-full bg-cyan-300"
+                    className="h-full rounded-full bg-amber-300"
                     style={{ width: `${collectionRate}%` }}
                   />
                 </div>
@@ -655,7 +615,7 @@ export default function AdminDashboard() {
 
   return (
     <main
-      className="relative min-h-[100dvh] overflow-x-hidden overflow-y-auto bg-[#05070d] text-white"
+      className="dashboard-surface dashboard-home relative min-h-[100dvh] overflow-x-hidden overflow-y-auto bg-[#070910] text-white"
       style={{
         paddingBottom: 'env(safe-area-inset-bottom)',
       }}
@@ -666,32 +626,32 @@ export default function AdminDashboard() {
           className="absolute inset-0 opacity-[0.035]"
           style={{
             backgroundImage:
-              'linear-gradient(rgba(80,220,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(80,220,255,.5) 1px, transparent 1px)',
+              'linear-gradient(rgba(245,158,11,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(245,158,11,.35) 1px, transparent 1px)',
             backgroundSize: '32px 32px',
           }}
         />
 
-        <div className="absolute left-1/2 top-[-180px] h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-cyan-400/[0.045] blur-[140px]" />
+        <div className="absolute left-1/2 top-[-180px] h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-amber-400/[0.045] blur-[140px]" />
 
         <div className="absolute bottom-[-260px] right-[-160px] h-[520px] w-[520px] rounded-full bg-violet-500/[0.035] blur-[150px]" />
 
-        <div className="absolute left-0 right-0 top-[96px] h-px bg-gradient-to-r from-transparent via-cyan-300/10 to-transparent" />
+        <div className="absolute left-0 right-0 top-[96px] h-px bg-gradient-to-r from-transparent via-amber-300/10 to-transparent" />
       </div>
 
       <header
-        className="relative z-10 border-b border-cyan-300/[0.08] bg-[#05070d]/90 backdrop-blur-xl"
+        className="relative z-10 border-b border-white/[0.06] bg-[#070910]/80 backdrop-blur-xl"
         style={{
           paddingTop: 'max(1rem, env(safe-area-inset-top))',
         }}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 pb-4 sm:px-6 sm:pb-5">
           <Link to="/" className="flex items-center gap-3">
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-300/20 bg-cyan-300/[0.035] shadow-[0_0_25px_rgba(34,211,238,0.06)]">
-              <span className="font-bold text-cyan-200">
+            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-amber-300/20 bg-amber-300/[0.035] shadow-[0_0_25px_rgba(245,158,11,0.06)]">
+              <span className="font-bold text-amber-200">
                 K
               </span>
 
-              <span className="absolute -right-px -top-px h-2 w-2 rounded-full bg-cyan-300/70 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
+              <span className="absolute -right-px -top-px h-2 w-2 rounded-full bg-amber-300/70 shadow-[0_0_8px_rgba(245,158,11,0.8)]" />
             </div>
 
             <div>
@@ -699,37 +659,23 @@ export default function AdminDashboard() {
                 KoTrack
               </p>
 
-              <p className="font-mono text-[8px] uppercase tracking-[0.24em] text-cyan-300/45">
-                Control // Admin
+              <p className="mt-1 text-[9px] uppercase tracking-wider text-white/30">
+                Admin dashboard
               </p>
             </div>
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden text-right sm:block">
-              <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-cyan-300/45">
-                {currentTime}
-              </p>
-
-              <p className="font-mono text-[8px] text-white/20">
-                MY / LOCAL
-              </p>
-            </div>
-
             <div className="hidden text-right md:block">
               <p className="text-xs text-white/60">
                 {user?.name ?? 'Admin'}
-              </p>
-
-              <p className="font-mono text-[8px] uppercase tracking-wider text-white/20">
-                Master Admin
               </p>
             </div>
 
             {isSuperAdminRole(user?.role) && (
               <Link
                 to="/admin/users"
-                className="min-h-10 rounded-xl border border-cyan-300/[0.10] bg-cyan-300/[0.035] px-2 py-2 text-[9px] text-cyan-100/70 transition hover:bg-cyan-300/[0.08] sm:px-4 sm:py-2.5 sm:text-xs"
+                className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-amber-300/[0.10] bg-amber-300/[0.035] px-2.5 text-[9px] leading-none text-amber-100/70 transition hover:bg-amber-300/[0.08] sm:h-10 sm:px-4 sm:text-xs"
               >
                 User management
               </Link>
@@ -737,7 +683,7 @@ export default function AdminDashboard() {
 
             <Link
               to="/dashboard"
-              className="rounded-xl border border-cyan-300/[0.10] bg-white/[0.025] px-3 py-2 text-[10px] text-white/55 transition hover:border-cyan-300/20 hover:bg-cyan-300/[0.04] hover:text-cyan-100 sm:px-4 sm:py-2.5 sm:text-xs"
+              className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-amber-300/[0.10] bg-white/[0.025] px-2.5 text-[9px] leading-none text-white/55 transition hover:border-amber-300/20 hover:bg-amber-300/[0.04] hover:text-amber-100 sm:h-10 sm:px-4 sm:text-xs"
             >
               User View
             </Link>
@@ -747,24 +693,24 @@ export default function AdminDashboard() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-10">
         {/* Heading */}
-        <section>
+        <section className="dashboard-intro relative isolate overflow-hidden rounded-2xl p-4 sm:p-5">
           <div className="flex items-center gap-2">
-            <span className="h-px w-7 bg-cyan-300/50" />
+            <span className="h-px w-7 bg-amber-300/50" />
 
-            <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-cyan-300/55">
-              SYS / ADMIN / CORE
+            <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-amber-300/55">
+              ADMIN OVERVIEW
             </p>
           </div>
 
           <div className="mt-3 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
             <div>
-              <h1 className="text-[2rem] font-semibold leading-none tracking-[-0.035em] sm:text-4xl">
-                Command Center
+              <h1 className="flex items-center gap-3 text-[2rem] font-semibold leading-none tracking-[-0.035em] sm:text-4xl">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-300/15 bg-amber-300/[0.06] text-amber-200 sm:h-12 sm:w-12"><ChartNoAxesCombined size={22} strokeWidth={1.7} /></span>
+                Welcome back, {user?.name ?? 'Admin'}.
               </h1>
 
               <p className="mt-2 max-w-2xl text-xs leading-5 text-white/35 sm:text-sm sm:leading-6">
-                Real-time system operations, financial intelligence, user
-                control and session management.
+                Manage drink sessions, review payments, and keep track of member balances.
               </p>
             </div>
 
@@ -779,18 +725,18 @@ export default function AdminDashboard() {
                   analyticsLoading ||
                   paymentsLoading
                 }
-                className="rounded-xl border border-cyan-300/[0.10] bg-cyan-300/[0.025] px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-cyan-100/60 transition hover:border-cyan-300/25 hover:bg-cyan-300/[0.055] hover:text-cyan-100 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-xl border border-amber-300/[0.10] bg-amber-300/[0.025] px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-amber-100/60 transition hover:border-amber-300/25 hover:bg-amber-300/[0.055] hover:text-amber-100 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {loading || analyticsLoading
                   ? 'Syncing...'
-                  : '↻ Refresh'}
+                  : <><RefreshCw className="mr-2 inline" size={12} />Refresh</>}
               </button>
 
               <Link
                 to="/admin/sessions/create"
-                className="rounded-xl border border-cyan-300/15 bg-cyan-300/[0.055] px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-100 transition hover:border-cyan-300/30 hover:bg-cyan-300/[0.09]"
+                className="rounded-xl border border-amber-300/15 bg-amber-300/[0.055] px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-amber-100 transition hover:border-amber-300/30 hover:bg-amber-300/[0.09]"
               >
-                + Session
+                <Plus className="mr-1 inline" size={13} />Session
               </Link>
             </div>
           </div>
@@ -806,7 +752,7 @@ export default function AdminDashboard() {
         )}
 
         {/* Top system statistics */}
-        <section className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+        <section className="dashboard-stats mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:grid-cols-3 sm:gap-3 xl:grid-cols-6">
           <StatCard
             label="Users"
             value={
@@ -815,7 +761,7 @@ export default function AdminDashboard() {
                 : String(analytics?.summary.total_users ?? 0)
             }
             description={isSuperAdminRole(user?.role) ? 'Active accounts' : 'Assigned participants'}
-            accent="cyan"
+            accent="amber"
           />
 
           <StatCard
@@ -829,7 +775,7 @@ export default function AdminDashboard() {
                   )
             }
             description="Recorded sessions"
-            accent="cyan"
+            accent="amber"
           />
 
           <StatCard
@@ -868,7 +814,7 @@ export default function AdminDashboard() {
                 : totalConsumedPackets.toFixed(2)
             }
             description="Consumed"
-            accent="cyan"
+            accent="amber"
           />
 
           <StatCard
@@ -885,7 +831,7 @@ export default function AdminDashboard() {
 
         {/* Financial overview + debt monitor */}
         <section className="mt-5 grid gap-3 lg:grid-cols-3">
-          <section className="cyber-panel rounded-2xl border border-cyan-300/[0.08] bg-black/20 p-4 lg:col-span-2 sm:p-5">
+          <section className="cyber-panel rounded-2xl border border-amber-300/[0.08] bg-black/20 p-4 lg:col-span-2 sm:p-5">
             <PanelHeader
               code="FIN-01"
               title="Financial Overview"
@@ -921,7 +867,7 @@ export default function AdminDashboard() {
 
               <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/[0.04]">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-400 to-violet-400 shadow-[0_0_10px_rgba(103,232,249,0.5)] transition-all duration-700"
+                  className="h-full rounded-full bg-gradient-to-r from-amber-400 via-blue-400 to-violet-400 shadow-[0_0_10px_rgba(245,158,11,0.5)] transition-all duration-700"
                   style={{
                     width: `${Math.min(collectionRate, 100)}%`,
                   }}
@@ -929,20 +875,9 @@ export default function AdminDashboard() {
               </div>
             </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <MiniMetric
-                label="REQUESTED PACKETS"
-                value={totalRequestedPackets.toFixed(2)}
-              />
-
-              <MiniMetric
-                label="APPROVED PACKETS"
-                value={approvedPackets.toFixed(2)}
-              />
-            </div>
           </section>
 
-          <section className="cyber-panel rounded-2xl border border-cyan-300/[0.08] bg-black/20 p-4 sm:p-5">
+          <section className="cyber-panel rounded-2xl border border-amber-300/[0.08] bg-black/20 p-4 sm:p-5">
             <PanelHeader
               code="DEBT-01"
               title="Debt Monitor"
@@ -965,7 +900,7 @@ export default function AdminDashboard() {
                       key={person.user_id}
                       className="flex items-center gap-2 rounded-lg border border-white/[0.05] bg-black/20 px-2.5 py-2"
                     >
-                      <span className="font-mono text-[8px] text-cyan-300/40">
+                      <span className="font-mono text-[8px] text-amber-300/40">
                         0{index + 1}
                       </span>
 
@@ -984,7 +919,7 @@ export default function AdminDashboard() {
         </section>
 
             {(isSuperAdminRole(user?.role) || user?.role === 'ADMIN') && (
-  <section className="cyber-panel mt-5 rounded-2xl border border-cyan-300/[0.08] bg-black/20 p-4 sm:p-5">
+  <section className="cyber-panel mt-5 rounded-2xl border border-amber-300/[0.08] bg-black/20 p-4 sm:p-5">
     <PanelHeader
       code="FIN-02"
       title="Session Financial Breakdown"
@@ -1048,71 +983,7 @@ export default function AdminDashboard() {
                     )}
                   </div>
 
-                  <div>
-                    {renderSessionFinancialBucket(
-                      'Unassigned Sessions',
-                      financialBreakdown.unassigned_sessions,
-                    )}
-                  </div>
 
-                  <div className="rounded-xl border border-cyan-300/20 bg-cyan-300/[0.04] p-3">
-                    <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-cyan-200/70">
-                      System-Wide Overview
-                    </p>
-
-                    <div className="mt-3 grid grid-cols-3 gap-2">
-                      <div>
-                        <p className="text-[9px] text-white/35">Sessions</p>
-                        <p className="mt-1 text-lg font-semibold">
-                          {financialBreakdown.system_wide?.total_sessions ?? 0}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="text-[9px] text-white/35">Packets</p>
-                        <p className="mt-1 text-lg font-semibold">
-                          {Number(
-                            financialBreakdown.system_wide?.total_packets ?? 0,
-                          ).toFixed(2)}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="text-[9px] text-white/35">Session Value</p>
-                        <p className="mt-1 text-sm font-semibold text-cyan-200">
-                          {formatRM(
-                            Number(
-                              financialBreakdown.system_wide?.total_session_value ?? 0,
-                            ),
-                          )}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="mt-3 grid grid-cols-3 gap-2 border-t border-white/[0.06] pt-3">
-                      <div>
-                        <p className="text-[9px] text-white/35">Session Outstanding</p>
-                        <p className="mt-1 text-sm font-semibold text-red-300">
-                          {formatRM(Number(financialBreakdown.system_wide?.session_outstanding ?? 0))}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-[9px] text-white/35">Inter-Handler Receivable</p>
-                        <p className="mt-1 text-sm font-semibold text-amber-300">
-                          {formatRM(Number(financialBreakdown.system_wide?.inter_handler_receivable ?? 0))}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-[9px] text-white/35">System-Wide Outstanding</p>
-                        <p className="mt-1 text-sm font-semibold text-red-200">
-                          {formatRM(Number(financialBreakdown.system_wide?.total_outstanding ?? 0))}
-                        </p>
-                      </div>
-                    </div>
-                    <p className="mt-2 text-[9px] text-white/30">
-                      Session allocations: {formatRM(Number(financialBreakdown.system_wide?.total_session_collected ?? 0))}
-                    </p>
-                  </div>
                 </>
               )}
             </div>
@@ -1121,7 +992,7 @@ export default function AdminDashboard() {
       )}
 
         {/* Pending payment approvals */}
-        <section className="cyber-panel mt-5 rounded-2xl border border-cyan-300/[0.08] bg-black/20 p-4 sm:p-5">
+        <section className="cyber-panel mt-5 rounded-2xl border border-amber-300/[0.08] bg-black/20 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <PanelHeader
               code="PAYMENT-01"
@@ -1155,7 +1026,7 @@ export default function AdminDashboard() {
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-[9px] text-cyan-300/55">
+                          <span className="font-mono text-[9px] text-amber-300/55">
                             PAYMENT-
                             {String(payment.id).padStart(4, '0')}
                           </span>
@@ -1200,7 +1071,7 @@ export default function AdminDashboard() {
                               'confirm',
                             )
                           }
-                          className="rounded-xl border border-cyan-200/20 bg-cyan-100 px-3 py-2.5 text-[10px] font-semibold text-black transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                          className="rounded-xl border border-amber-200/20 bg-amber-100 px-3 py-2.5 text-[10px] font-semibold text-black transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           {processing
                             ? '...'
@@ -1216,7 +1087,7 @@ export default function AdminDashboard() {
         </section>
 
         {/* Individual debt ledger */}
-        <section className="cyber-panel mt-5 rounded-2xl border border-cyan-300/[0.08] bg-black/20 p-4 sm:p-5">
+        <section className="cyber-panel mt-5 rounded-2xl border border-amber-300/[0.08] bg-black/20 p-4 sm:p-5">
           <PanelHeader
             code="DEBT-02"
             title="Individual Debt Ledger"
@@ -1307,7 +1178,7 @@ export default function AdminDashboard() {
                     {visibleLedgerUsers.map((person) => (
                       <tr
                         key={person.user_id}
-                        className="border-b border-white/[0.04] hover:bg-cyan-300/[0.015]"
+                        className="border-b border-white/[0.04] hover:bg-amber-300/[0.015]"
                       >
                         <td className="px-3 py-3">
                           <span className="text-xs text-white/65">
@@ -1348,59 +1219,8 @@ export default function AdminDashboard() {
           )}
         </section>
 
-        {/* Highest spenders */}
-        <section className="cyber-panel mt-5 rounded-2xl border border-cyan-300/[0.08] bg-black/20 p-4 sm:p-5">
-          <PanelHeader
-            code="USAGE-01"
-            title="Highest Spending Users"
-            subtitle="ACCUMULATED SESSION COST"
-          />
-
-          {analyticsLoading ? (
-            <LoadingBox text="Loading spending data..." />
-          ) : (analytics?.highest_spenders ?? []).length === 0 ? (
-            <EmptyBox
-              title="No spending data available."
-              description=""
-            />
-          ) : (
-            <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
-              {(analytics?.highest_spenders ?? [])
-                .slice(0, 5)
-                .map((person, index) => (
-                  <div
-                    key={person.user_id}
-                    className="rounded-xl border border-white/[0.05] bg-black/20 p-3 transition hover:border-cyan-300/[0.12]"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[9px] text-cyan-300/50">
-                        #{index + 1}
-                      </span>
-
-                      <span className="font-mono text-[8px] text-white/20">
-                        NODE-
-                        {String(person.user_id).padStart(
-                          4,
-                          '0',
-                        )}
-                      </span>
-                    </div>
-
-                    <p className="mt-2 truncate text-xs text-white/60">
-                      {person.name}
-                    </p>
-
-                    <p className="mt-1 text-base font-semibold">
-                      {formatRM(person.total_spent)}
-                    </p>
-                  </div>
-                ))}
-            </div>
-          )}
-        </section>
-
         {/* User management */}
-        <section className="cyber-panel mt-5 rounded-2xl border border-cyan-300/[0.08] bg-black/20 p-4 sm:p-5">
+        <section className="cyber-panel mt-5 rounded-2xl border border-amber-300/[0.08] bg-black/20 p-4 sm:p-5">
           <PanelHeader
             code="USER-01"
             title="User Management"
@@ -1425,12 +1245,12 @@ export default function AdminDashboard() {
                 setUserVisibleCount(PAGE_SIZE)
               }}
               placeholder="Search users..."
-              className="w-full rounded-xl border border-cyan-300/[0.08] bg-black/30 px-4 py-2.5 text-sm text-white outline-none placeholder:text-white/20 focus:border-cyan-300/25 sm:max-w-sm"
+              className="w-full rounded-xl border border-amber-300/[0.08] bg-black/30 px-4 py-2.5 text-sm text-white outline-none placeholder:text-white/20 focus:border-amber-300/25 sm:max-w-sm"
             />
 
             <div className="font-mono text-[8px] uppercase tracking-[0.16em] text-white/25">
               {activeUsers.length} active
-              <span className="mx-2 text-cyan-300/20">
+              <span className="mx-2 text-amber-300/20">
                 /
               </span>
               {inactiveUsers.length} inactive
@@ -1456,9 +1276,9 @@ export default function AdminDashboard() {
                   return (
                     <div
                       key={account.id}
-                      className="group flex items-center gap-3 rounded-xl border border-white/[0.055] bg-black/15 p-3 transition hover:border-cyan-300/[0.12] hover:bg-cyan-300/[0.018]"
+                      className="group flex items-center gap-3 rounded-xl border border-white/[0.055] bg-black/15 p-3 transition hover:border-amber-300/[0.12] hover:bg-amber-300/[0.018]"
                     >
-                      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-cyan-300/[0.10] bg-white/[0.035]">
+                      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-amber-300/[0.10] bg-white/[0.035]">
                         {account.avatar_data ? (
                           <img
                             src={account.avatar_data}
@@ -1466,7 +1286,7 @@ export default function AdminDashboard() {
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-cyan-100/45">
+                          <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-amber-100/45">
                             {account.name
                               .charAt(0)
                               .toUpperCase()}
@@ -1481,7 +1301,7 @@ export default function AdminDashboard() {
                           </p>
 
                           {(account.role === 'ADMIN' || account.role === 'SUPER_ADMIN') && (
-                            <span className="rounded-full border border-cyan-300/10 bg-cyan-300/[0.045] px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.14em] text-cyan-200/70">
+                            <span className="rounded-full border border-amber-300/10 bg-amber-300/[0.045] px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.14em] text-amber-200/70">
                               {account.role === 'SUPER_ADMIN' ? 'Super-admin' : 'Admin'}
                             </span>
                           )}
@@ -1542,7 +1362,7 @@ export default function AdminDashboard() {
                               setEditingUserRole(account)
                             }}
                             disabled={roleProcessing}
-                            className="rounded-lg border border-cyan-300/10 bg-cyan-300/[0.04] px-3 py-2 text-[10px] font-medium text-cyan-200 transition hover:border-cyan-300/25 hover:bg-cyan-300/[0.08] disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded-lg border border-amber-300/10 bg-amber-300/[0.04] px-3 py-2 text-[10px] font-medium text-amber-200 transition hover:border-amber-300/25 hover:bg-amber-300/[0.08] disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             Change Role
                           </button>
@@ -1568,7 +1388,7 @@ export default function AdminDashboard() {
         </section>
 
         {/* Session management */}
-        <section className="cyber-panel mt-5 rounded-2xl border border-cyan-300/[0.08] bg-black/20 p-4 sm:p-5">
+        <section className="cyber-panel mt-5 rounded-2xl border border-amber-300/[0.08] bg-black/20 p-4 sm:p-5">
           <PanelHeader
             code="SESSION-01"
             title="Drink Sessions"
@@ -1627,7 +1447,7 @@ export default function AdminDashboard() {
         </section>
 
         {/* Pending requests */}
-        <section className="cyber-panel mt-5 rounded-2xl border border-cyan-300/[0.08] bg-black/20 p-4 sm:p-5">
+        <section className="cyber-panel mt-5 rounded-2xl border border-amber-300/[0.08] bg-black/20 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <PanelHeader
               code="REQUEST-01"
@@ -1665,7 +1485,7 @@ export default function AdminDashboard() {
         </section>
 
         {/* Create session */}
-        <section className="cyber-panel mt-5 rounded-2xl border border-cyan-300/[0.08] bg-black/20 p-4 sm:p-5">
+        <section className="cyber-panel mt-5 rounded-2xl border border-amber-300/[0.08] bg-black/20 p-4 sm:p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <PanelHeader
               code="SESSION-02"
@@ -1675,7 +1495,7 @@ export default function AdminDashboard() {
 
             <Link
               to="/admin/sessions/create"
-              className="inline-flex justify-center rounded-xl border border-cyan-300/15 bg-cyan-300/[0.055] px-4 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-100 transition hover:border-cyan-300/30 hover:bg-cyan-300/[0.09]"
+              className="inline-flex justify-center rounded-xl border border-amber-300/15 bg-amber-300/[0.055] px-4 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-100 transition hover:border-amber-300/30 hover:bg-amber-300/[0.09]"
             >
               + Create session
             </Link>
@@ -1683,7 +1503,7 @@ export default function AdminDashboard() {
         </section>
 
         {/* Request history */}
-        <section className="cyber-panel mt-5 rounded-2xl border border-cyan-300/[0.08] bg-black/20 p-4 sm:p-5">
+        <section className="cyber-panel mt-5 rounded-2xl border border-amber-300/[0.08] bg-black/20 p-4 sm:p-5">
           <PanelHeader
             code="AUDIT-01"
             title="Recent Requests"
@@ -1709,28 +1529,8 @@ export default function AdminDashboard() {
           )}
         </section>
 
-        {/* System status */}
-        <section className="cyber-panel mt-5 rounded-2xl border border-cyan-300/[0.08] bg-black/20 p-4">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <SystemStatus
-              label="USER DIRECTORY"
-              value={`${users.length} records`}
-            />
-
-            <SystemStatus
-              label="SESSION ENGINE"
-              value={`${sessions.length} records`}
-            />
-
-            <SystemStatus
-              label="REQUEST ENGINE"
-              value={`${approvedRequests.length} approved / ${rejectedRequests.length} rejected`}
-            />
-          </div>
-        </section>
-
-        <p className="mt-7 pb-4 text-center font-mono text-[8px] uppercase tracking-[0.2em] text-white/15">
-          KoTrack // Administration System // Secure Control Layer
+        <p className="mt-7 pb-4 text-center text-[10px] text-white/20">
+          KoTrack Administration
         </p>
       </div>
 
@@ -1743,10 +1543,10 @@ export default function AdminDashboard() {
             }
           }}
         >
-          <section role="dialog" aria-modal="true" aria-labelledby="change-role-title" className="w-full max-w-md rounded-2xl border border-cyan-300/15 bg-[#0b111b] p-5 shadow-2xl shadow-black/50">
+          <section role="dialog" aria-modal="true" aria-labelledby="change-role-title" className="w-full max-w-md rounded-2xl border border-amber-300/15 bg-[#0b111b] p-5 shadow-2xl shadow-black/50">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-cyan-300/50">USER ACCESS CONTROL</p>
+                <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-amber-300/50">USER ACCESS CONTROL</p>
                 <h2 id="change-role-title" className="mt-2 text-lg font-semibold text-white">Change user role</h2>
                 <p className="mt-1 text-sm text-white/45">Select a role for {editingUserRole.name}.</p>
               </div>
@@ -1755,8 +1555,8 @@ export default function AdminDashboard() {
 
             <div className="mt-5 space-y-3">
               {(['USER', 'ADMIN'] as const).map((role) => (
-                <label key={role} className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3 transition hover:border-cyan-300/20">
-                  <input type="radio" name="managed-user-role" value={role} checked={selectedRole === role} onChange={() => setSelectedRole(role)} disabled={roleProcessing} className="mt-1 accent-cyan-300" />
+                <label key={role} className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3 transition hover:border-amber-300/20">
+                  <input type="radio" name="managed-user-role" value={role} checked={selectedRole === role} onChange={() => setSelectedRole(role)} disabled={roleProcessing} className="mt-1 accent-amber-300" />
                   <span>
                     <span className="block text-sm font-medium text-white">{role === 'ADMIN' ? 'Admin' : 'User'}</span>
                     <span className="mt-1 block text-xs text-white/40">{role === 'ADMIN' ? 'Administrative access to supported management features.' : 'Standard account access.'}</span>
@@ -1769,7 +1569,7 @@ export default function AdminDashboard() {
 
             <div className="mt-6 flex justify-end gap-2">
               <button type="button" onClick={() => setEditingUserRole(null)} disabled={roleProcessing} className="rounded-lg border border-white/10 px-4 py-2 text-xs text-white/60 transition hover:bg-white/5 disabled:opacity-40">Cancel</button>
-              <button type="button" onClick={() => void handleChangeUserRole()} disabled={roleProcessing || editingUserRole.role === selectedRole} className="rounded-lg border border-cyan-300/20 bg-cyan-300/[0.08] px-4 py-2 text-xs font-medium text-cyan-100 transition hover:bg-cyan-300/[0.13] disabled:cursor-not-allowed disabled:opacity-40">{roleProcessing ? 'Saving...' : 'Save Role'}</button>
+              <button type="button" onClick={() => void handleChangeUserRole()} disabled={roleProcessing || editingUserRole.role === selectedRole} className="rounded-lg border border-amber-300/20 bg-amber-300/[0.08] px-4 py-2 text-xs font-medium text-amber-100 transition hover:bg-amber-300/[0.13] disabled:cursor-not-allowed disabled:opacity-40">{roleProcessing ? 'Saving...' : 'Save Role'}</button>
             </div>
           </section>
         </div>
@@ -1816,9 +1616,9 @@ function PanelHeader({
   return (
     <div>
       <div className="flex items-center gap-2">
-        <span className="h-px w-5 bg-cyan-300/35" />
+        <span className="h-px w-5 bg-amber-300/35" />
 
-        <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-cyan-300/45">
+        <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-amber-300/45">
           {code}
         </p>
       </div>
@@ -1843,10 +1643,10 @@ function StatCard({
   label: string
   value: string
   description: string
-  accent: 'cyan' | 'yellow' | 'green' | 'red'
+  accent: 'amber' | 'yellow' | 'green' | 'red'
 }) {
   const accentClass = {
-    cyan: 'border-cyan-300/[0.10] text-cyan-200/70',
+    amber: 'border-amber-300/[0.10] text-amber-200/70',
     yellow: 'border-yellow-300/[0.10] text-yellow-200/70',
     green: 'border-emerald-300/[0.10] text-emerald-200/70',
     red: 'border-red-300/[0.10] text-red-200/70',
@@ -1927,30 +1727,6 @@ function MiniMetric({
   )
 }
 
-function SystemStatus({
-  label,
-  value,
-}: {
-  label: string
-  value: string
-}) {
-  return (
-    <div className="rounded-xl border border-cyan-300/[0.06] bg-cyan-300/[0.012] p-3">
-      <div className="flex items-center gap-2">
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,.8)]" />
-
-        <p className="font-mono text-[7px] uppercase tracking-wider text-cyan-300/40">
-          {label}
-        </p>
-      </div>
-
-      <p className="mt-1.5 text-[10px] text-white/40">
-        {value}
-      </p>
-    </div>
-  )
-}
-
 function SessionAdminRow({
   session,
   processing,
@@ -1965,11 +1741,11 @@ function SessionAdminRow({
   const participantCount = session.participants.length
 
   return (
-    <div className="rounded-xl border border-white/[0.055] bg-black/15 p-3 transition hover:border-cyan-300/[0.12]">
+    <div className="rounded-xl border border-white/[0.055] bg-black/15 p-3 transition hover:border-amber-300/[0.12]">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[9px] text-cyan-300/55">
+            <span className="font-mono text-[9px] text-amber-300/55">
               SESSION-
               {String(session.id).padStart(4, '0')}
             </span>
@@ -1990,7 +1766,7 @@ function SessionAdminRow({
             {formatRM(Number(session.total_cost))}
           </p>
 
-          <p className="mt-1 text-[10px] text-cyan-100/45">
+          <p className="mt-1 text-[10px] text-amber-100/45">
             Handler: {session.handler_name || 'Unassigned'}
           </p>
 
@@ -2007,7 +1783,7 @@ function SessionAdminRow({
               ))}
 
             {participantCount > 5 && (
-              <span className="rounded-lg border border-cyan-300/[0.08] bg-cyan-300/[0.025] px-2 py-1 text-[8px] text-cyan-200/45">
+              <span className="rounded-lg border border-amber-300/[0.08] bg-amber-300/[0.025] px-2 py-1 text-[8px] text-amber-200/45">
                 +{participantCount - 5}
               </span>
             )}
@@ -2019,7 +1795,7 @@ function SessionAdminRow({
             type="button"
             disabled={processing}
             onClick={onEdit}
-            className="rounded-xl border border-cyan-300/10 bg-cyan-300/[0.035] px-3 py-2.5 text-[10px] font-medium text-cyan-100/70 transition hover:border-cyan-300/25 hover:bg-cyan-300/[0.07] disabled:cursor-not-allowed disabled:opacity-30"
+            className="rounded-xl border border-amber-300/10 bg-amber-300/[0.035] px-3 py-2.5 text-[10px] font-medium text-amber-100/70 transition hover:border-amber-300/25 hover:bg-amber-300/[0.07] disabled:cursor-not-allowed disabled:opacity-30"
           >
             Edit
           </button>
@@ -2073,6 +1849,8 @@ function EditSessionModal({
     session.handler_id ? String(session.handler_id) : '',
   )
 
+  const [note, setNote] = useState(session.note ?? '')
+
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -2108,6 +1886,7 @@ function EditSessionModal({
             participant_user_ids: participants,
             price_per_packet: Number(price),
             handler_id: handlerId ? Number(handlerId) : null,
+            note: note.trim() || null,
           }),
         },
       )
@@ -2136,11 +1915,11 @@ function EditSessionModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-session-title"
-        className="flex max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem)] w-full min-w-0 max-w-lg flex-col overflow-hidden rounded-3xl border border-cyan-300/[0.12] bg-[#080b13] shadow-[0_0_80px_rgba(34,211,238,0.07)]"
+        className="flex max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem)] w-full min-w-0 max-w-lg flex-col overflow-hidden rounded-3xl border border-amber-300/[0.12] bg-[#080b13] shadow-[0_0_80px_rgba(34,211,238,0.07)]"
       >
         <div className="flex shrink-0 items-start justify-between gap-3 px-4 pb-3 pt-4 sm:px-6 sm:pt-6">
           <div>
-            <p className="font-mono text-[8px] uppercase tracking-[0.24em] text-cyan-300/55">
+            <p className="font-mono text-[8px] uppercase tracking-[0.24em] text-amber-300/55">
               Session // Modify
             </p>
 
@@ -2184,7 +1963,7 @@ function EditSessionModal({
               }
               required
               disabled={saving}
-              className="block min-h-11 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-black/25 px-3 py-3 text-base text-white outline-none focus:border-cyan-300/25 disabled:opacity-50 sm:px-4 sm:text-sm sm:col-span-2"
+              className="block min-h-11 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-black/25 px-3 py-3 text-base text-white outline-none focus:border-amber-300/25 disabled:opacity-50 sm:px-4 sm:text-sm sm:col-span-2"
             />
           </label>
 
@@ -2203,7 +1982,7 @@ function EditSessionModal({
                 }
                 required
                 disabled={saving}
-                className="block min-h-11 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-black/25 px-3 py-3 text-base text-white outline-none focus:border-cyan-300/25 disabled:opacity-50 sm:px-4 sm:text-sm"
+                className="block min-h-11 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-black/25 px-3 py-3 text-base text-white outline-none focus:border-amber-300/25 disabled:opacity-50 sm:px-4 sm:text-sm"
               />
             </label>
 
@@ -2222,7 +2001,7 @@ function EditSessionModal({
                 }
                 required
                 disabled={saving}
-                className="block min-h-11 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-black/25 px-3 py-3 text-base text-white outline-none focus:border-cyan-300/25 disabled:opacity-50 sm:px-4 sm:text-sm"
+                className="block min-h-11 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-black/25 px-3 py-3 text-base text-white outline-none focus:border-amber-300/25 disabled:opacity-50 sm:px-4 sm:text-sm"
               />
             </label>
           </div>
@@ -2233,13 +2012,31 @@ function EditSessionModal({
               value={handlerId}
               onChange={(event) => setHandlerId(event.target.value)}
               disabled={saving}
-              className="block min-h-11 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#0b0d15] px-3 text-base text-white outline-none focus:border-cyan-300/25 disabled:opacity-50 sm:text-sm"
+              className="block min-h-11 w-full min-w-0 max-w-full rounded-xl border border-white/10 bg-[#0b0d15] px-3 text-base text-white outline-none focus:border-amber-300/25 disabled:opacity-50 sm:text-sm"
             >
               <option value="">Unassigned</option>
               {users.filter((account) => account.is_active && isAdminRole(account.role)).map((account) => (
                 <option key={account.id} value={account.id}>{account.name}</option>
               ))}
             </select>
+          </label>
+
+          <label className="mt-3 block min-w-0 shrink-0">
+            <span className="mb-2 block font-mono text-[9px] uppercase tracking-wider text-white/35">
+              Session note <span className="normal-case tracking-normal text-white/20">(optional)</span>
+            </span>
+            <textarea
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              maxLength={2000}
+              rows={3}
+              disabled={saving}
+              placeholder="Add details or instructions for participants..."
+              className="block min-h-20 w-full min-w-0 resize-y rounded-xl border border-white/10 bg-black/25 px-3 py-3 text-sm text-white outline-none placeholder:text-white/20 focus:border-amber-300/25 disabled:opacity-50 sm:px-4"
+            />
+            <span className="mt-1 block text-[9px] text-white/20">
+              Visible to participants and administrators in session details.
+            </span>
           </label>
 
           <div className="mt-3 flex min-h-0 flex-1 flex-col">
@@ -2260,7 +2057,7 @@ function EditSessionModal({
                   return (
                     <label
                       key={account.id}
-                      className="flex min-h-11 min-w-0 cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-xs text-white/60 hover:bg-cyan-300/[0.025]"
+                      className="flex min-h-11 min-w-0 cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-xs text-white/60 hover:bg-amber-300/[0.025]"
                     >
                       <input
                         type="checkbox"
@@ -2271,7 +2068,7 @@ function EditSessionModal({
                             account.id,
                           )
                         }
-                        className="h-4 w-4 accent-cyan-300"
+                        className="h-4 w-4 accent-amber-300"
                       />
 
                       <span className="min-w-0 flex-1 break-words">
@@ -2298,7 +2095,7 @@ function EditSessionModal({
               disabled={
                 saving || participants.length === 0
               }
-              className="min-h-11 min-w-0 rounded-xl border border-cyan-200/20 bg-cyan-100 px-2 py-2.5 text-[11px] font-semibold text-black transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40 sm:px-5 sm:text-xs"
+              className="min-h-11 min-w-0 rounded-xl border border-amber-200/20 bg-amber-100 px-2 py-2.5 text-[11px] font-semibold text-black transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40 sm:px-5 sm:text-xs"
             >
               {saving
                 ? 'Saving...'
@@ -2403,7 +2200,7 @@ function RequestCard({
                 Requested by user #
                 {request.requested_by}
               </p>
-          <p className="mt-1 text-[10px] text-cyan-100/45">
+          <p className="mt-1 text-[10px] text-amber-100/45">
             Handler: {request.handler_name || 'Unassigned'}
           </p>
             </div>
@@ -2482,7 +2279,7 @@ function RequestCard({
             onClick={() =>
               onApprove(request.id)
             }
-            className="rounded-xl border border-cyan-200/20 bg-cyan-100 px-3 py-2.5 text-[10px] font-semibold text-black transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-xl border border-amber-200/20 bg-amber-100 px-3 py-2.5 text-[10px] font-semibold text-black transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             {processing ? '...' : 'Approve'}
           </button>
@@ -2552,7 +2349,7 @@ function Detail({
 function LoadingBox({ text }: { text: string }) {
   return (
     <div className="mt-4 rounded-xl border border-white/[0.06] bg-black/10 p-6 text-center text-xs text-white/30">
-      <span className="mr-2 text-cyan-300/50">
+      <span className="mr-2 text-amber-300/50">
         ●
       </span>
 
@@ -2599,11 +2396,11 @@ function LoadMoreButton({
       <button
         type="button"
         onClick={onClick}
-        className="rounded-xl border border-cyan-300/10 bg-cyan-300/[0.025] px-5 py-2.5 font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-cyan-100/60 transition hover:border-cyan-300/25 hover:bg-cyan-300/[0.055] hover:text-cyan-100"
+        className="rounded-xl border border-amber-300/10 bg-amber-300/[0.025] px-5 py-2.5 font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-amber-100/60 transition hover:border-amber-300/25 hover:bg-amber-300/[0.055] hover:text-amber-100"
       >
         Load more
 
-        <span className="ml-2 text-cyan-300/35">
+        <span className="ml-2 text-amber-300/35">
           +{Math.min(PAGE_SIZE, remaining)}
         </span>
       </button>

@@ -29,6 +29,7 @@ class DrinkSessionCreate(BaseModel):
     """
 
     session_date: date
+    note: str | None = Field(default=None, max_length=2000)
 
     packets_used: Decimal = Field(gt=0)
 
@@ -65,6 +66,7 @@ class DrinkSessionUpdate(BaseModel):
     """
 
     session_date: date | None = None
+    note: str | None = Field(default=None, max_length=2000)
 
     packets_used: Decimal | None = Field(
         default=None,
@@ -105,6 +107,7 @@ class DrinkSessionRead(BaseModel):
 
     id: int
     session_date: date
+    note: str | None = None
     packets_used: Decimal
     price_per_packet: Decimal
     total_cost: Decimal

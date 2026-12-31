@@ -119,6 +119,7 @@ def create_session(
             created_by=current_user.id,
             price_per_packet=price_per_packet,
             handler_id=session_data.handler_id,
+            note=session_data.note,
         )
 
         drink_session = db.scalar(
@@ -324,6 +325,8 @@ def update_session(
             update_handler=(
                 "handler_id" in session_data.model_fields_set
             ),
+            note=session_data.note,
+            update_note="note" in session_data.model_fields_set,
         )
 
         db.commit()
